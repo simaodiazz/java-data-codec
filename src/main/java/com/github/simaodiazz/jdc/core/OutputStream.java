@@ -2,7 +2,7 @@ package com.github.simaodiazz.jdc.core;
 
 import org.jetbrains.annotations.NotNull;
 
-public interface OutputStream extends Stream {
+public interface OutputStream {
 
     void writeByte(byte b);
 

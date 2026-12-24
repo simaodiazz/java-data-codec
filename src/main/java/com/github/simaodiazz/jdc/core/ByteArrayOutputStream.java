@@ -4,10 +4,19 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 
-public class ByteArrayOutputStream extends ByteArrayStream implements OutputStream {
+public class ByteArrayOutputStream implements OutputStream {
 
-    public ByteArrayOutputStream(byte @NotNull [] arr) {
-        super(arr, 0);
+    private static final long HEAP_SIZE = Runtime.getRuntime().maxMemory();
+    public static final int DEFAULT_MAX_ARRAY_SIZE = (int) Math.min(HEAP_SIZE >> 3, Integer.MAX_VALUE - 8);
+
+    protected final ByteArrayCapacityFallback fallback;
+
+    protected byte[] arr;
+    protected int pos;
+
+    ByteArrayOutputStream(int capacity, @NotNull ByteArrayCapacityFallback fallback) {
+        this.fallback = fallback;
+        this.arr = capacity <= DEFAULT_MAX_ARRAY_SIZE ? new byte[capacity] : fallback.resolveInitial(capacity);
     }
 
     @Override
@@ -23,7 +32,9 @@ public class ByteArrayOutputStream extends ByteArrayStream implements OutputStre
 
     @Override
     public void writeBytes(byte @NotNull [] bytes, int offset, int n) {
-        ensureCapacity(n);
+        offset = Math.max(0, offset);
+        n = Math.min(bytes.length, n - offset);
+        ensureCapacity(n + offset);
         System.arraycopy(bytes, offset, arr, pos, n);
         pos += n;
     }
@@ -34,9 +45,15 @@ public class ByteArrayOutputStream extends ByteArrayStream implements OutputStre
 
     private void ensureCapacity(int n) {
         int required = pos + n;
-        if (required <= arr.length)
+        if (required < arr.length)
             return;
-        int grown = required + arr.length + (arr.length >> 1);
-        arr = Arrays.copyOf(arr, grown);
+        if (required < DEFAULT_MAX_ARRAY_SIZE) {
+            final int half = arr.length >> 1;
+            final int grown = Math.max(required, arr.length + half);
+            final int len = Math.min(grown, DEFAULT_MAX_ARRAY_SIZE);
+            arr = Arrays.copyOf(arr, len);
+            return;
+        }
+        arr = fallback.resolve(arr, pos, n);
     }
 }

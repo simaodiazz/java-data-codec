@@ -2,28 +2,41 @@ package com.github.simaodiazz.jdc.core;
 
 import org.jetbrains.annotations.NotNull;
 
-public class ByteArrayInputStream extends ByteArrayStream implements InputStream {
+public class ByteArrayInputStream implements InputStream {
 
-    public ByteArrayInputStream(byte[] arr) {
-        super(arr, 0);
+    protected final byte[] arr;
+    protected int pos;
+
+    ByteArrayInputStream(byte @NotNull [] arr) {
+        this.arr = arr;
+        this.pos = 0;
     }
 
+    /**
+     * @throws IndexOutOfBoundsException if don't have byte to read
+     */
     @Override
     public byte readByte() {
-        if (pos + 1 >= arr.length)
-            throw new IndexOutOfBoundsException(); // buffer out of bounds
+        if (pos > arr.length)
+            throw new IndexOutOfBoundsException();
         return arr[pos++];
     }
 
+    /**
+     * @throws IndexOutOfBoundsException if don't have n bytes to be readed
+     */
     @Override
     public byte @NotNull [] readBytes(int n) {
         return readBytes(0, n);
     }
 
+    /**
+     * @throws IndexOutOfBoundsException if don't have n bytes from (offset + pos) to be readed
+     */
     @Override
     public byte @NotNull [] readBytes(int offset, int n) {
-        if (offset + pos + n >= arr.length)
-            throw new IndexOutOfBoundsException(); // buffer out of bounds
+        if (offset + pos + n > arr.length)
+            throw new IndexOutOfBoundsException();
         byte[] buffer = new byte[n];
         System.arraycopy(arr, offset + pos, buffer, 0, n);
         return buffer;
@@ -31,6 +44,7 @@ public class ByteArrayInputStream extends ByteArrayStream implements InputStream
 
     @Override
     public byte @NotNull [] readAllBytes() {
+        this.pos = 0;
         return readBytes(0, arr.length);
     }
 }

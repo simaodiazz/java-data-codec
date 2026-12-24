@@ -12,12 +12,11 @@ public abstract class ByteArrayStream {
         this.pos = pos;
     }
 
-    public static @NotNull OutputStream newOutputStream(int capacity) {
-        byte[] arr = new byte[capacity];
-        return new ByteArrayOutputStream(arr);
+    public static @NotNull ByteArrayOutputStream newOutputStream(int capacity) {
+        return new ByteArrayOutputStream(capacity, ByteArrayCapacityFallback.FALLING);
     }
 
-    public static @NotNull InputStream newInputStream(byte @NotNull [] arr) {
+    public static @NotNull ByteArrayInputStream newInputStream(byte @NotNull [] arr) {
         return new ByteArrayInputStream(arr);
     }
 }
