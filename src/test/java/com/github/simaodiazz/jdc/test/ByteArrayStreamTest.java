@@ -48,10 +48,9 @@ public final class ByteArrayStreamTest {
         output.writeBytes(VALUES);
         final byte [] arr = output.toByteArray();
         final ByteArrayInputStream input = ByteArrayStream.newInputStream(arr);
-
-        for (int i = 0; input.readByte(); i++) {
-
-        }
+        for (final byte value : VALUES)
+            Assertions.assertEquals(value, input.readByte());
+        Assertions.assertThrows(IndexOutOfBoundsException.class, input::readByte);
     }
 
     @Test
