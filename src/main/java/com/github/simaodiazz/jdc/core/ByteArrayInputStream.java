@@ -17,7 +17,7 @@ public class ByteArrayInputStream implements InputStream {
      */
     @Override
     public byte readByte() {
-        if (pos > arr.length)
+        if (pos >= arr.length)
             throw new IndexOutOfBoundsException();
         return arr[pos++];
     }
@@ -37,8 +37,9 @@ public class ByteArrayInputStream implements InputStream {
     public byte @NotNull [] readBytes(int offset, int n) {
         if (offset + pos + n > arr.length)
             throw new IndexOutOfBoundsException();
-        byte[] buffer = new byte[n];
+        final byte[] buffer = new byte[n];
         System.arraycopy(arr, offset + pos, buffer, 0, n);
+        this.pos += offset + n;
         return buffer;
     }
 

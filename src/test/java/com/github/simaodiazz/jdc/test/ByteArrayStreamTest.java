@@ -2,7 +2,6 @@ package com.github.simaodiazz.jdc.test;
 
 import com.github.simaodiazz.jdc.core.ByteArrayInputStream;
 import com.github.simaodiazz.jdc.core.ByteArrayOutputStream;
-import com.github.simaodiazz.jdc.core.ByteArrayStream;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

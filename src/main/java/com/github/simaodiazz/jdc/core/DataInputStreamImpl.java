@@ -13,7 +13,7 @@ public final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public char readChar() {
-        return (char) stream.readByte();
+        return (char) readShort();
     }
 
     @Override

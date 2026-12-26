@@ -1,5 +1,6 @@
 package com.github.simaodiazz.jdc.core;
 
+import com.github.simaodiazz.jdc.core.exception.ByteArrayCapacityOverflowException;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -9,14 +10,16 @@ public class ByteArrayOutputStream implements OutputStream {
     private static final long HEAP_SIZE = Runtime.getRuntime().maxMemory();
     public static final int DEFAULT_MAX_ARRAY_SIZE = (int) Math.min(HEAP_SIZE >> 3, Integer.MAX_VALUE - 8);
 
-    protected final ByteArrayCapacityFallback fallback;
-
     protected byte[] arr;
     protected int pos;
 
-    ByteArrayOutputStream(int capacity, @NotNull ByteArrayCapacityFallback fallback) {
-        this.fallback = fallback;
-        this.arr = capacity <= DEFAULT_MAX_ARRAY_SIZE ? new byte[capacity] : fallback.resolveInitial(capacity);
+    ByteArrayOutputStream(int capacity) {
+        if (capacity < 0)
+            throw new IllegalStateException("capacity must not be negative");
+        if (capacity <= DEFAULT_MAX_ARRAY_SIZE)
+            this.arr = new byte[capacity];
+        else
+            throw new ByteArrayCapacityOverflowException("limit exceeded: " + capacity + " bytes");
     }
 
     @Override
@@ -47,13 +50,11 @@ public class ByteArrayOutputStream implements OutputStream {
         int required = pos + n;
         if (required < arr.length)
             return;
-        if (required < DEFAULT_MAX_ARRAY_SIZE) {
-            final int half = arr.length >> 1;
-            final int grown = Math.max(required, arr.length + half);
-            final int len = Math.min(grown, DEFAULT_MAX_ARRAY_SIZE);
-            arr = Arrays.copyOf(arr, len);
-            return;
-        }
-        arr = fallback.resolve(arr, pos, n);
+        if (required >= DEFAULT_MAX_ARRAY_SIZE)
+            throw new ByteArrayCapacityOverflowException("limit exceeded: " + required + " bytes");
+        final int half = arr.length >> 1;
+        final int grown = Math.max(required, arr.length + half);
+        final int len = Math.min(grown, DEFAULT_MAX_ARRAY_SIZE);
+        arr = Arrays.copyOf(arr, len);
     }
 }

@@ -1,9 +1,5 @@
 package com.github.simaodiazz.jdc.core;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
-import java.nio.ByteOrder;
-
 public final class DataOutputStreamImpl extends DataOutputStream {
 
     private final byte[] scratch = new byte[Long.BYTES];
@@ -19,7 +15,7 @@ public final class DataOutputStreamImpl extends DataOutputStream {
 
     @Override
     public void writeChar(char val) {
-        writeByte((byte) val);
+        writeShort((short) val);
     }
 
     @Override

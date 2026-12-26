@@ -19,7 +19,14 @@ public final class DataStreamTest {
     }
 
     @Test
-    void writeFloatAndReadIt() {
-
+    void writeDoubleAndReadIt() {
+        ByteArrayOutputStream byteArrayOutput = ByteArrayStream.newOutputStream(4);
+        DataOutputStream dataOutputStream = new DataOutputStreamImpl(byteArrayOutput);
+        dataOutputStream.writeDouble(50.5);
+        final byte [] arr = byteArrayOutput.toByteArray();
+        ByteArrayInputStream byteArrayInput = ByteArrayStream.newInputStream(arr);
+        DataInputStream dataInputStream = new DataInputStreamImpl(byteArrayInput);
+        final double readed = dataInputStream.readDouble();
+        Assertions.assertEquals(50.5, readed);
     }
 }
