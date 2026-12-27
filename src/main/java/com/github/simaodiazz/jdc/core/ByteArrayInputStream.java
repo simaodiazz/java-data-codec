@@ -7,7 +7,7 @@ public class ByteArrayInputStream implements InputStream {
     protected final byte[] arr;
     protected int pos;
 
-    ByteArrayInputStream(byte @NotNull [] arr) {
+    public ByteArrayInputStream(byte @NotNull [] arr) {
         this.arr = arr;
         this.pos = 0;
     }

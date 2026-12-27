@@ -1,6 +1,5 @@
 package com.github.simaodiazz.jdc.core;
 
-import com.github.simaodiazz.jdc.core.exception.ByteArrayCapacityOverflowException;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -13,7 +12,7 @@ public class ByteArrayOutputStream implements OutputStream {
     protected byte[] arr;
     protected int pos;
 
-    ByteArrayOutputStream(int capacity) {
+    public ByteArrayOutputStream(int capacity) {
         if (capacity < 0)
             throw new IllegalStateException("capacity must not be negative");
         if (capacity <= DEFAULT_MAX_ARRAY_SIZE)

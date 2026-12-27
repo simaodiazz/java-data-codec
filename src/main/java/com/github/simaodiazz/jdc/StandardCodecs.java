@@ -43,6 +43,7 @@ public final class StandardCodecs {
         final int length = stream.readInt();
         if (length < 0)
             throw new IllegalStateException("negative string length: " + length);
-        return new String(stream.readBytes(length), StandardCharsets.UTF_8);
+        final byte [] bytes = stream.readBytes(length);
+        return new String(bytes, StandardCharsets.UTF_8);
     }
 }

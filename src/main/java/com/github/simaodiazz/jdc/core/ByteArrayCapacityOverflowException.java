@@ -1,4 +1,4 @@
-package com.github.simaodiazz.jdc.core.exception;
+package com.github.simaodiazz.jdc.core;
 
 public final class ByteArrayCapacityOverflowException extends RuntimeException {
     public ByteArrayCapacityOverflowException(String message) {
