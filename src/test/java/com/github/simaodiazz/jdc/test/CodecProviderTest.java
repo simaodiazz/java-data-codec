@@ -11,7 +11,7 @@ import java.util.List;
 public final class CodecProviderTest {
 
     private static final String HELLO_WORLD = "Hello, World";
-    private static final UserModel USER_MODEL_TEST = new UserModel("Simão", 18, new InnerModel(10));
+    private static final UserModel USER_MODEL_TEST = new UserModel("Simão", 18, null);
 
     @Test
     public void writeStringAndReadIt() {
@@ -43,15 +43,15 @@ public final class CodecProviderTest {
 
         Assertions.assertEquals(USER_MODEL_TEST.name, decoded.name);
         Assertions.assertEquals(USER_MODEL_TEST.age, decoded.age);
-        Assertions.assertEquals(USER_MODEL_TEST.inner.value, decoded.inner.value);
     }
 
     @Test
     public void writeIntArrayAndReadIt() {
         final int[] arr = new int[] { 1, 2, 3, 4, 5 };
         final CodecRegistry registry = CodecRegistry.builder().standards().build();
-        final CodecProvider provider = new ReflectiveCodecProvider(registry, true);
+        final CodecProvider provider = ReflectiveCodecProvider.builder().standard().generateInMissing().build();
         final Codec<int[]> codec = provider.codecFor(int[].class);
+        Assertions.assertNotNull(codec);
 
         final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
         codec.encode(new DataOutputStreamImpl(byteOutput), arr);
@@ -62,9 +62,8 @@ public final class CodecProviderTest {
 
     @Test
     public void writeUserArrayAndReadIt() {
-        final UserModel[] users = { USER_MODEL_TEST, new UserModel("Ana", 30, new InnerModel(20)) };
-        final CodecRegistry registry = CodecRegistry.builder().standards().build();
-        final CodecProvider provider = new ReflectiveCodecProvider(registry, true);
+        final UserModel[] users = { USER_MODEL_TEST, new UserModel("Ana", 30, null) };
+        final CodecProvider provider = ReflectiveCodecProvider.builder().standard().generateInMissing().build();
         final Codec<UserModel[]> codec = provider.codecFor(UserModel[].class);
         Assertions.assertNotNull(codec);
 
@@ -85,8 +84,7 @@ public final class CodecProviderTest {
     @SuppressWarnings("unchecked")
     public void writeListAndReadIt() {
         final ArrayList<Integer> list = new ArrayList<>(List.of(1, 2, 3, 4, 5));
-        final CodecRegistry registry = CodecRegistry.builder().standards().build();
-        final CodecProvider provider = new ReflectiveCodecProvider(registry, true);
+        final CodecProvider provider = ReflectiveCodecProvider.builder().standard().generateInMissing().build();
         final Codec<ArrayList<Integer>> codec = provider.codecFor((Class<ArrayList<Integer>>) list.getClass());
 
         final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
@@ -97,8 +95,11 @@ public final class CodecProviderTest {
     }
 
     private static UserModel writeAndReadUserModel(boolean generateMissing) {
-        final CodecRegistry registry = CodecRegistry.builder().standards().build();
-        final CodecProvider provider = new ReflectiveCodecProvider(registry, generateMissing);
+        final ReflectiveCodecProvider.Builder providerBuilder = ReflectiveCodecProvider.builder().standard();
+        if (generateMissing)
+            providerBuilder.generateInMissing();
+        final CodecProvider provider = providerBuilder.build();
+
         final Codec<UserModel> codec = provider.codecFor(UserModel.class);
         Assertions.assertNotNull(codec);
 

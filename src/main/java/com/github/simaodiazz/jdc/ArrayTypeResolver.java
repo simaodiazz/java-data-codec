@@ -14,18 +14,17 @@ public final class ArrayTypeResolver extends ProviderAwareResolver {
     }
 
     @Override
-    public boolean supports(@NotNull Field field) {
-        return field.getType().isArray();
+    public boolean supports(@NotNull Class<?> type) {
+        return type.isArray();
     }
 
     @Override
     public FieldBinding resolve(@NotNull Field field) {
-        final Class<?> type = field.getType().getComponentType();
-        System.out.println(type.getName());
-        final Codec<?> codec = provider.codecFor(type);
+        final Class<?> component = field.getType().getComponentType();
+        final Codec<?> codec = provider.codecFor(component);
 
         if (codec == null)
-            throw new CodecMissingException(type);
+            throw new CodecMissingException(component);
 
         return new FieldBinding() {
             @Override

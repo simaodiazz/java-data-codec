@@ -1,15 +1,14 @@
 package com.github.simaodiazz.jdc;
 
-import com.github.simaodiazz.jdc.core.DataInputStream;
-import com.github.simaodiazz.jdc.core.DataOutputStream;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.function.Function;
 
 public final class ReflectiveCodecProvider implements CodecProvider {
+
+    private final Map<Class<?>, Codec<?>> pending = new HashMap<>();
 
     private final CodecRegistry registry; // todo change this
     private final Set<TypeResolver> resolvers;
@@ -24,13 +23,24 @@ public final class ReflectiveCodecProvider implements CodecProvider {
     /**
      * @throws CodecMissingException if codec not exists
      */
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings("unchecked")
     @Override
     public @NotNull <T> Codec<T> codecFor(@NotNull Class<T> type) {
-        final Codec<T> existing = registry.codecFor(type);
-        if (existing != null)
+        Codec<T> existing = registry.codecFor(type);
+        if (existing != null) {
             return existing;
+        }
 
+        existing = (Codec<T>) pending.get(type);
+        if (existing != null) {
+            pending.remove(type);
+            return existing;
+        }
+
+        if (!generateMissing)
+            throw new CodecMissingException(type);
+
+        pending.put(type, null);
         final List<FieldBinding> bindings = new ArrayList<>();
         for (Class<?> clazz = type; clazz.getSuperclass() != null && clazz != Object.class; clazz = clazz.getSuperclass()) {
             final Field[] fields = clazz.getDeclaredFields();
@@ -38,9 +48,11 @@ public final class ReflectiveCodecProvider implements CodecProvider {
                 field.setAccessible(true);
 
                 final Class<?> fieldType = field.getType();
-                final Codec codec = resolveCodec(fieldType);
-
-                final FieldBinding binding = resolvers.stream();
+                final FieldBinding binding = resolvers.stream()
+                        .filter(resolver -> resolver.supports(fieldType))
+                        .findFirst()
+                        .orElseThrow(() -> new UnresolvableTypeException(fieldType))
+                        .resolve(field);
 
                 bindings.add(binding);
             }
@@ -66,12 +78,52 @@ public final class ReflectiveCodecProvider implements CodecProvider {
         throw new CodecMissingException(clazz);
     }
 
-    private static final class Builder {
+    public static final class Builder {
 
-        private CodecProvider registry;
+        private CodecRegistry registry = CodecRegistry.builder().standards().build();
+        private final Set<Function<CodecProvider, TypeResolver>> resolversFactories = new LinkedHashSet<>();
         private boolean generateMissing;
 
         private Builder() {
         }
+
+        public Builder registry(@NotNull CodecRegistry registry) {
+            this.registry = registry;
+            return this;
+        }
+
+        public Builder resolver(@NotNull Function<CodecProvider, TypeResolver> factory) {
+            resolversFactories.add(factory);
+            return this;
+        }
+
+        public Builder resolvers(@NotNull Collection<Function<CodecProvider, TypeResolver>> resolvers) {
+            this.resolversFactories.addAll(resolvers);
+            return this;
+        }
+
+        public Builder standard() {
+            return resolvers(StandardTypeResolvers.STANDARD);
+        }
+
+        public Builder generateInMissing() {
+            this.generateMissing = true;
+            return this;
+        }
+
+        public CodecProvider build() {
+            final int n = resolversFactories.size();
+            final Set<TypeResolver> set = new LinkedHashSet<>(n);
+            final ReflectiveCodecProvider provider = new ReflectiveCodecProvider(registry, set, generateMissing);
+            final Collection<TypeResolver> fabricated = resolversFactories.stream()
+                    .map(e -> e.apply(provider))
+                    .toList();
+            provider.resolvers.addAll(fabricated);
+            return provider;
+        }
+    }
+
+    public static Builder builder() {
+        return new Builder();
     }
 }

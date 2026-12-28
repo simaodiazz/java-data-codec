@@ -6,7 +6,7 @@ import java.lang.reflect.Field;
 
 public interface TypeResolver {
 
-    boolean supports(@NotNull Field field);
+    boolean supports(@NotNull Class<?> type);
 
     FieldBinding resolve(@NotNull Field field);
 
