@@ -6,6 +6,6 @@ public interface TypeResolver {
 
     boolean supports(@NotNull Class<?> type);
 
-    void resolve(@NotNull ResolveContext context);
+    <T> Codec<T> resolve(@NotNull Class<T> type);
 
 }

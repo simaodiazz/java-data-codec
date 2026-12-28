@@ -2,13 +2,12 @@ package com.github.simaodiazz.jdc;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.reflect.Field;
-import java.util.*;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.function.Function;
 
 public final class ReflectiveCodecProvider implements CodecProvider {
-
-    private final Map<Class<?>, Codec<?>> pending = new HashMap<>();
 
     private final CodecRegistry registry;
     private final Set<TypeResolver> resolvers;
@@ -27,42 +26,20 @@ public final class ReflectiveCodecProvider implements CodecProvider {
     @Override
     public @NotNull <T> Codec<T> codecFor(@NotNull Class<T> type) {
         Codec<T> existing = registry.codecFor(type);
-        if (existing != null) {
+        if (existing != null)
             return existing;
+        if (generateMissing) {
+            final Codec<T> codec = resolvers
+                    .stream()
+                    .filter(r -> r.supports(type))
+                    .findFirst()
+                    .orElseThrow(() -> new UnresolvableTypeException(type))
+                    .resolve(type);
+            registry.register(type, codec);
+            return codec;
         }
 
-        existing = (Codec<T>) pending.get(type);
-        if (existing != null) {
-            pending.remove(type);
-            return existing;
-        }
-
-        if (!generateMissing)
-            throw new CodecMissingException(type);
-
-        final DeferredCodec<T> deferred = new DeferredCodec<>(null);
-        pending.put(type, deferred);
-
-        for (Class<?> clazz = type; clazz.getSuperclass() != null && clazz != Object.class; clazz = clazz.getSuperclass()) {
-            final Field[] fields = clazz.getDeclaredFields();
-            for (final Field field : fields) {
-                field.setAccessible(true);
-                final Class<?> fieldType = field.getType();
-
-                final ResolveContext context = new ResolveContext(type, deferred, field);
-                resolvers.stream()
-                        .filter(resolver -> resolver.supports(fieldType))
-                        .findFirst()
-                        .orElseThrow(() -> new UnresolvableTypeException(fieldType))
-                        .resolve(context);
-            }
-        }
-
-        final Codec<T> codec = deferred.getCodec();
-        registry.register(type, codec);
-        pending.remove(type);
-
-        return codec;
+        throw new CodecMissingException(type);
     }
 
     public static final class Builder {
