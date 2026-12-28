@@ -6,12 +6,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public final class CodecProviderTest {
 
     private static final String HELLO_WORLD = "Hello, World";
-    private static final UserModel USER_MODEL_TEST = new UserModel("Simão", 18, null);
+    private static final UserModel USER_MODEL_TEST = new UserModel("Simão", 18, new UserModel("Teste", 20, null));
 
     @Test
     public void writeStringAndReadIt() {
@@ -40,9 +41,10 @@ public final class CodecProviderTest {
     @Test
     public void writeUserModelWithGenerationAndReadIt() {
         final UserModel decoded = writeAndReadUserModel(true);
-
         Assertions.assertEquals(USER_MODEL_TEST.name, decoded.name);
         Assertions.assertEquals(USER_MODEL_TEST.age, decoded.age);
+        Assertions.assertEquals(USER_MODEL_TEST.node.name, decoded.node.name);
+        Assertions.assertEquals(USER_MODEL_TEST.node.age, decoded.node.age);
     }
 
     @Test
@@ -105,6 +107,7 @@ public final class CodecProviderTest {
 
         final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
         codec.encode(new DataOutputStreamImpl(byteOutput), USER_MODEL_TEST);
+        System.out.println(Arrays.toString(byteOutput.toByteArray()));
 
         final ByteArrayInputStream byteInput = new ByteArrayInputStream(byteOutput.toByteArray());
         return codec.decode(new DataInputStreamImpl(byteInput));

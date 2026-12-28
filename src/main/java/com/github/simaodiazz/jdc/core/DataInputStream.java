@@ -14,4 +14,13 @@ public abstract class DataInputStream extends DelegateInputStream {
     public abstract float readFloat();
     public abstract double readDouble();
 
+    public abstract byte[] readByteArray();
+    public abstract boolean[] readBooleanArray();
+    public abstract char[] readCharArray();
+    public abstract short[] readShortArray();
+    public abstract int[] readIntArray();
+    public abstract long[] readLongArray();
+    public abstract float[] readFloatArray();
+    public abstract double[] readDoubleArray();
+
 }

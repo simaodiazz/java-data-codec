@@ -27,4 +27,9 @@ public abstract class DelegateInputStream extends DelegateStream<InputStream> im
     public byte @NotNull [] readAllBytes() {
         return stream.readAllBytes();
     }
+
+    @Override
+    public int available() {
+        return stream.available();
+    }
 }

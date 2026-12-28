@@ -10,4 +10,6 @@ public interface InputStream {
 
     byte [] readAllBytes();
 
+    int available();
+
 }

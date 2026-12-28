@@ -48,4 +48,9 @@ public class ByteArrayInputStream implements InputStream {
         this.pos = 0;
         return readBytes(0, arr.length);
     }
+
+    @Override
+    public int available() {
+        return arr.length - pos;
+    }
 }

@@ -4,8 +4,7 @@ import com.github.simaodiazz.jdc.core.DataInputStream;
 import com.github.simaodiazz.jdc.core.DataOutputStream;
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.reflect.Field;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.ArrayList;
 
 public final class SimpleTypeResolver extends ProviderAwareResolver {
 
@@ -20,18 +19,26 @@ public final class SimpleTypeResolver extends ProviderAwareResolver {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     @Override
-    public FieldBinding resolve(@NotNull Field field) {
-        final Class<?> type = field.getType();
-        final Codec codec = provider.codecFor(type);
+    public void resolve(@NotNull ResolveContext context) {
+        final Class<?> fieldType = context.field().getType();
 
+        final Codec codec = provider.codecFor(fieldType);
         if (codec == null)
-            throw new CodecMissingException(type);
+            throw new CodecMissingException(fieldType);
 
-        return new FieldBinding() {
+        final Class<?> type = context.type();
+        final DeferredCodec<?> deferred = context.deferred();
+        TypeCodec original =
+                (TypeCodec) deferred.setCodecIfNull(() -> (TypeCodec) new TypeCodec<>(fieldType, new ArrayList<>()));
+
+        final FieldBinding binding = new FieldBinding() {
             @Override
             public void inject(@NotNull DataInputStream stream, Object instance) {
-                final Object decoded = codec.decode(stream);
                 try {
+                    int remain = stream.available();
+                    if (remain == 0) // TODO weak validation
+                        return;
+                    final Object decoded = codec.decode(stream);
                     field.set(instance, decoded);
                 } catch (IllegalAccessException e) {
                     throw new RuntimeException(e);
@@ -42,11 +49,14 @@ public final class SimpleTypeResolver extends ProviderAwareResolver {
             public void extract(@NotNull DataOutputStream stream, Object instance) {
                 try {
                     final Object value = field.get(instance);
-                    codec.encode(stream, value);
+                    if (value != null)
+                        codec.encode(stream, value);
                 } catch (IllegalAccessException e) {
                     throw new RuntimeException(e);
                 }
             }
         };
+
+
     }
 }

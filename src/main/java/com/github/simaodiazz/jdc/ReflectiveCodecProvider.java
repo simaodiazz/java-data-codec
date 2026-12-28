@@ -10,7 +10,7 @@ public final class ReflectiveCodecProvider implements CodecProvider {
 
     private final Map<Class<?>, Codec<?>> pending = new HashMap<>();
 
-    private final CodecRegistry registry; // todo change this
+    private final CodecRegistry registry;
     private final Set<TypeResolver> resolvers;
     private final boolean generateMissing;
 
@@ -21,7 +21,7 @@ public final class ReflectiveCodecProvider implements CodecProvider {
     }
 
     /**
-     * @throws CodecMissingException if codec not exists
+     * @throws CodecMissingException if deferred not exists
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -40,42 +40,29 @@ public final class ReflectiveCodecProvider implements CodecProvider {
         if (!generateMissing)
             throw new CodecMissingException(type);
 
-        pending.put(type, null);
-        final List<FieldBinding> bindings = new ArrayList<>();
+        final DeferredCodec<T> deferred = new DeferredCodec<>(null);
+        pending.put(type, deferred);
+
         for (Class<?> clazz = type; clazz.getSuperclass() != null && clazz != Object.class; clazz = clazz.getSuperclass()) {
             final Field[] fields = clazz.getDeclaredFields();
             for (final Field field : fields) {
                 field.setAccessible(true);
-
                 final Class<?> fieldType = field.getType();
-                final FieldBinding binding = resolvers.stream()
+
+                final ResolveContext context = new ResolveContext(type, deferred, field);
+                resolvers.stream()
                         .filter(resolver -> resolver.supports(fieldType))
                         .findFirst()
                         .orElseThrow(() -> new UnresolvableTypeException(fieldType))
-                        .resolve(field);
-
-                bindings.add(binding);
+                        .resolve(context);
             }
         }
 
-        final TypeCodec<T> codec = new TypeCodec<>(type, bindings);
+        final Codec<T> codec = deferred.getCodec();
         registry.register(type, codec);
+        pending.remove(type);
+
         return codec;
-    }
-
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private @NotNull Codec<Object> resolveCodec(Class<?> clazz) {
-        Codec existing = registry.codecFor(clazz);
-        if (existing != null)
-            return (Codec<Object>) existing;
-
-        if (generateMissing) {
-            final Codec generated = codecFor(clazz);
-            registry.register(clazz, generated);
-            return (Codec<Object>) generated;
-        }
-
-        throw new CodecMissingException(clazz);
     }
 
     public static final class Builder {

@@ -9,31 +9,48 @@ import java.util.List;
 
 public class TypeCodec<T> implements Codec<T> {
 
-    protected final Class<T> type;
-    protected final List<FieldBinding> codecs;
+    private Class<T> type;
+    private List<FieldBinding> bindings;
 
-    public TypeCodec(Class<T> type, List<FieldBinding> codecs) {
+    TypeCodec(Class<T> type, List<FieldBinding> bindings) {
         this.type = type;
-        this.codecs = codecs;
+        this.bindings = bindings;
     }
 
     @Override
     public void encode(@NotNull DataOutputStream stream, @NotNull T value) {
-        codecs.forEach(codec -> codec.extract(stream, value));
+        bindings.forEach(codec -> codec.extract(stream, value));
     }
 
     @Override
     public T decode(@NotNull DataInputStream stream) {
         try {
             final T instance = type.getDeclaredConstructor().newInstance();
-            codecs.forEach(codecs -> codecs.inject(stream, instance));
+            bindings.forEach(codecs -> codecs.inject(stream, instance));
             return instance;
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
             throw new RuntimeException(e);
         }
     }
 
-    private static final class Builder {
+    @NotNull Class<T> getType() {
+        return type;
+    }
 
+    void setType(@NotNull Class<T> type) {
+        this.type = type;
+    }
+
+    @NotNull
+    List<FieldBinding> getBindings() {
+        return bindings;
+    }
+
+    void addBinding(@NotNull FieldBinding binding) {
+        bindings.add(binding);
+    }
+
+    void setBindings(@NotNull List<FieldBinding> bindings) {
+        this.bindings = bindings;
     }
 }

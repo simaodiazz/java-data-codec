@@ -14,4 +14,13 @@ public abstract class DataOutputStream extends DelegateOutputStream {
     public abstract void writeFloat(float val);
     public abstract void writeDouble(double val);
 
+    public abstract void writeByteArray(byte[] values);
+    public abstract void writeBooleanArray(boolean[] values);
+    public abstract void writeCharArray(char[] values);
+    public abstract void writeShortArray(short[] values);
+    public abstract void writeIntArray(int[] values);
+    public abstract void writeLongArray(long[] values);
+    public abstract void writeFloatArray(float[] values);
+    public abstract void writeDoubleArray(double[] values);
+
 }
