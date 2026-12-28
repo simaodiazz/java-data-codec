@@ -7,12 +7,12 @@ import org.jetbrains.annotations.NotNull;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 
-public class ClassCodec<T> implements Codec<T> {
+public class ObjectCodec<T> implements Codec<T> {
 
     private Class<T> type;
     private List<FieldBinding> bindings;
 
-    ClassCodec(Class<T> type, List<FieldBinding> bindings) {
+    ObjectCodec(Class<T> type, List<FieldBinding> bindings) {
         this.type = type;
         this.bindings = bindings;
     }

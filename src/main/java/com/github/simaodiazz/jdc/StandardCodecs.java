@@ -3,6 +3,7 @@ package com.github.simaodiazz.jdc;
 import com.github.simaodiazz.jdc.core.DataInputStream;
 import com.github.simaodiazz.jdc.core.DataOutputStream;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -27,6 +28,8 @@ public final class StandardCodecs {
     private static final Codec<float[]> FLOAT_ARRAY = Codec.of(DataOutputStream::writeFloatArray, DataInputStream::readFloatArray);
     private static final Codec<double[]> DOUBLE_ARRAY = Codec.of(DataOutputStream::writeDoubleArray, DataInputStream::readDoubleArray);
 
+    private static final int NULL_STRING_VALUE = Integer.MIN_VALUE;
+
     public static final Map<Class<?>, Codec<?>> STANDARD = Map.ofEntries(
             Map.entry(boolean.class, BOOLEAN), Map.entry(Boolean.class, BOOLEAN),
             Map.entry(byte.class, BYTE), Map.entry(Byte.class, BYTE),
@@ -49,16 +52,20 @@ public final class StandardCodecs {
 
     private StandardCodecs() { }
 
-    private static void writeString(@NotNull DataOutputStream stream, @NotNull String value) {
+    private static void writeString(@NotNull DataOutputStream stream, String value) {
+        if (value == null) {
+            stream.writeInt(NULL_STRING_VALUE);
+            return;
+        }
         final byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
         stream.writeInt(bytes.length);
         stream.writeBytes(bytes);
     }
 
-    private static @NotNull String readString(@NotNull DataInputStream stream) {
+    private static @Nullable String readString(@NotNull DataInputStream stream) {
         final int length = stream.readInt();
-        if (length < 0)
-            throw new IllegalStateException("negative string length: " + length);
+        if (length == NULL_STRING_VALUE)
+            return null;
         final byte [] bytes = stream.readBytes(length);
         return new String(bytes, StandardCharsets.UTF_8);
     }

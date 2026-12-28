@@ -7,8 +7,8 @@ import java.util.function.Function;
 public final class StandardTypeResolvers {
 
     public static final Collection<Function<CodecProvider, TypeResolver>> STANDARD = List.of(
-            ArrayTypeResolver::new,
-            ClassTypeResolver::new
+            ArrayResolver::new,
+            ObjectResolver::new
     );
 
     private StandardTypeResolvers() { }

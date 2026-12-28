@@ -12,7 +12,7 @@ import java.util.List;
 public final class CodecProviderTest {
 
     private static final String HELLO_WORLD = "Hello, World";
-    private static final UserModel USER_MODEL_TEST = new UserModel("Simão", 18, new UserModel("Teste", 20, null));
+    private static final UserModel USER_MODEL_TEST = new UserModel(null, 18);
 
     @Test
     public void writeStringAndReadIt() {
@@ -43,8 +43,6 @@ public final class CodecProviderTest {
         final UserModel decoded = writeAndReadUserModel(true);
         Assertions.assertEquals(USER_MODEL_TEST.name, decoded.name);
         Assertions.assertEquals(USER_MODEL_TEST.age, decoded.age);
-        Assertions.assertEquals(USER_MODEL_TEST.node.name, decoded.node.name);
-        Assertions.assertEquals(USER_MODEL_TEST.node.age, decoded.node.age);
     }
 
     @Test
@@ -64,13 +62,14 @@ public final class CodecProviderTest {
 
     @Test
     public void writeUserArrayAndReadIt() {
-        final UserModel[] users = { USER_MODEL_TEST, new UserModel("Ana", 30, null) };
+        final UserModel[] users = { USER_MODEL_TEST, new UserModel("Ana", 30) };
         final CodecProvider provider = ReflectiveCodecProvider.builder().standard().generateInMissing().build();
         final Codec<UserModel[]> codec = provider.codecFor(UserModel[].class);
         Assertions.assertNotNull(codec);
 
         final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
         codec.encode(new DataOutputStreamImpl(byteOutput), users);
+        System.out.println(Arrays.toString(byteOutput.toByteArray()));
 
         final ByteArrayInputStream byteInput = new ByteArrayInputStream(byteOutput.toByteArray());
         final UserModel[] decoded = codec.decode(new DataInputStreamImpl(byteInput));
@@ -96,6 +95,74 @@ public final class CodecProviderTest {
         Assertions.assertEquals(list, codec.decode(new DataInputStreamImpl(byteInput)));
     }
 
+    @Test
+    public void writeSingleNodeAndReadIt() {
+        final Node node = new Node(7, null);
+        assertNodeEquals(node, writeAndRead(Node.class, node));
+    }
+
+    @Test
+    public void writeNodeAndReadIt() {
+        final Node node = new Node(1, new Node(2, new Node(3, null)));
+
+        assertNodeEquals(node, writeAndRead(Node.class, node));
+    }
+
+    @Test
+    public void writeNodeArrayAndReadIt() {
+        final Node[] nodes = { new Node(1, new Node(2, null)), new Node(3, null) };
+
+        final Node[] decoded = writeAndRead(Node[].class, nodes);
+
+        Assertions.assertEquals(nodes.length, decoded.length);
+        for (int i = 0; i < nodes.length; i++)
+            assertNodeEquals(nodes[i], decoded[i]);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void writeNodeListAndReadIt() {
+        final ArrayList<Node> nodes = new ArrayList<>(List.of(new Node(1, new Node(2, null)), new Node(3, null)));
+
+        final ArrayList<Node> decoded = writeAndRead((Class<ArrayList<Node>>) nodes.getClass(), nodes);
+
+        Assertions.assertEquals(nodes.size(), decoded.size());
+        for (int i = 0; i < nodes.size(); i++)
+            assertNodeEquals(nodes.get(i), decoded.get(i));
+
+    }
+
+    @Test
+    public void writeLongNodeChainAndReadIt() {
+        Node node = null;
+        for (int i = 10_000; i > 0; i--)
+            node = new Node(i, node);
+
+        assertNodeEquals(node, writeAndRead(Node.class, node));
+    }
+
+    private static <T> T writeAndRead(Class<T> type, T value) {
+        final CodecProvider provider = ReflectiveCodecProvider.builder().standard().generateInMissing().build();
+        final Codec<T> codec = provider.codecFor(type);
+
+        final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
+        codec.encode(new DataOutputStreamImpl(byteOutput), value);
+        System.out.println(Arrays.toString(byteOutput.toByteArray()));
+
+        final ByteArrayInputStream byteInput = new ByteArrayInputStream(byteOutput.toByteArray());
+        return codec.decode(new DataInputStreamImpl(byteInput));
+    }
+
+    private static void assertNodeEquals(Node expected, Node actual) {
+        while (expected != null) {
+            Assertions.assertNotNull(actual);
+            Assertions.assertEquals(expected.value, actual.value);
+            expected = expected.next;
+            actual = actual.next;
+        }
+        Assertions.assertNull(actual);
+    }
+
     private static UserModel writeAndReadUserModel(boolean generateMissing) {
         final ReflectiveCodecProvider.Builder providerBuilder = ReflectiveCodecProvider.builder().standard();
         if (generateMissing)
@@ -107,7 +174,6 @@ public final class CodecProviderTest {
 
         final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
         codec.encode(new DataOutputStreamImpl(byteOutput), USER_MODEL_TEST);
-        System.out.println(Arrays.toString(byteOutput.toByteArray()));
 
         final ByteArrayInputStream byteInput = new ByteArrayInputStream(byteOutput.toByteArray());
         return codec.decode(new DataInputStreamImpl(byteInput));

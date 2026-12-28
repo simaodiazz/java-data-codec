@@ -4,14 +4,12 @@ public final class UserModel {
 
     String name;
     int age;
-    UserModel node;
 
     public UserModel() { }
 
-    public UserModel(String name, int age, UserModel node) {
+    public UserModel(String name, int age) {
         this.name = name;
         this.age = age;
-        this.node = node;
     }
 
     public String getName() {
