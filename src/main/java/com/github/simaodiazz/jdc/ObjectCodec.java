@@ -5,16 +5,22 @@ import com.github.simaodiazz.jdc.core.DataOutputStream;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ObjectCodec<T> implements Codec<T> {
 
-    private Class<T> type;
-    private List<FieldBinding> bindings;
+    private final Class<T> type;
+    final List<FieldBinding> bindings;
 
     ObjectCodec(Class<T> type, List<FieldBinding> bindings) {
         this.type = type;
         this.bindings = bindings;
+    }
+
+    ObjectCodec(Class<T> type) {
+        this.type = type;
+        this.bindings = new ArrayList<>();
     }
 
     @Override
@@ -31,26 +37,5 @@ public class ObjectCodec<T> implements Codec<T> {
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    @NotNull Class<T> getType() {
-        return type;
-    }
-
-    void setType(@NotNull Class<T> type) {
-        this.type = type;
-    }
-
-    @NotNull
-    List<FieldBinding> getBindings() {
-        return bindings;
-    }
-
-    void addBinding(@NotNull FieldBinding binding) {
-        bindings.add(binding);
-    }
-
-    void setBindings(@NotNull List<FieldBinding> bindings) {
-        this.bindings = bindings;
     }
 }

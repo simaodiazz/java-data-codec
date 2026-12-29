@@ -27,6 +27,7 @@ public class ArrayCodec<T> implements Codec<T> {
         }
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public T decode(@NotNull DataInputStream stream) {
         int n = stream.readInt();
