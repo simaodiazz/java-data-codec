@@ -2,9 +2,11 @@ package com.github.simaodiazz.jdc;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Type;
+
 public class UnresolvableTypeException extends CodecProviderException {
-    public UnresolvableTypeException(@NotNull Class<?> type) {
-        final String name = type.getName();
+    public UnresolvableTypeException(@NotNull Type type) {
+        final String name = type.getTypeName();
         super(name);
     }
 }

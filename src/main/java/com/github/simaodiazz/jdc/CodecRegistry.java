@@ -2,11 +2,13 @@ package com.github.simaodiazz.jdc;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Type;
+
 public interface CodecRegistry extends CodecProvider {
 
-    <T> void register(@NotNull Class<T> type, @NotNull Codec<T> codec);
+    <T> void register(@NotNull Type type, @NotNull Codec<T> codec);
 
-    <T> void unregister(@NotNull Class<T> type);
+    void unregister(@NotNull Type type);
 
     static @NotNull CodecRegistryImpl.Builder builder() {
         return CodecRegistryImpl.builder();

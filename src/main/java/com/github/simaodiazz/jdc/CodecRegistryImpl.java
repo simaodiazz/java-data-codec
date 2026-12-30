@@ -3,14 +3,15 @@ package com.github.simaodiazz.jdc;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
 
 public final class CodecRegistryImpl implements CodecRegistry {
 
-    private final Map<Class<?>, Codec<?>> map;
+    private final Map<Type, Codec<?>> map;
 
-    public CodecRegistryImpl(Map<Class<?>, Codec<?>> map) {
+    public CodecRegistryImpl(Map<Type, Codec<?>> map) {
         this.map = map;
     }
 
@@ -19,17 +20,17 @@ public final class CodecRegistryImpl implements CodecRegistry {
      */
     @Override
     @SuppressWarnings("unchecked")
-    public @Nullable <T> Codec<T> codecFor(@NotNull Class<T> type) {
+    public @Nullable <T> Codec<T> codecFor(@NotNull Type type) {
         return (Codec<T>) map.get(type);
     }
 
     @Override
-    public <T> void register(@NotNull Class<T> type, @NotNull Codec<T> codec) {
+    public <T> void register(@NotNull Type type, @NotNull Codec<T> codec) {
         map.put(type, codec);
     }
 
     @Override
-    public <T> void unregister(@NotNull Class<T> type) {
+    public void unregister(@NotNull Type type) {
         map.remove(type);
     }
 
@@ -39,7 +40,7 @@ public final class CodecRegistryImpl implements CodecRegistry {
 
     public static final class Builder {
 
-        private final Map<Class<?>, Codec<?>> map = new HashMap<>();
+        private final Map<Type, Codec<?>> map = new HashMap<>();
 
         private Builder() { }
 

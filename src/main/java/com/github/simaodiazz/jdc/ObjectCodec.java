@@ -5,21 +5,17 @@ import com.github.simaodiazz.jdc.core.DataOutputStream;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ObjectCodec<T> implements Codec<T> {
 
-    private final Class<T> type;
+    private final Class<?> clazz;
     final List<FieldBinding> bindings;
 
-    ObjectCodec(Class<T> type, List<FieldBinding> bindings) {
-        this.type = type;
-        this.bindings = bindings;
-    }
-
-    ObjectCodec(Class<T> type) {
-        this.type = type;
+    ObjectCodec(Class<?> clazz) {
+        this.clazz = clazz;
         this.bindings = new ArrayList<>();
     }
 
@@ -31,7 +27,7 @@ public class ObjectCodec<T> implements Codec<T> {
     @Override
     public T decode(@NotNull DataInputStream stream) {
         try {
-            final T instance = type.getDeclaredConstructor().newInstance();
+            final T instance = (T) clazz.getDeclaredConstructor().newInstance();
             bindings.forEach(codecs -> codecs.inject(stream, instance));
             return instance;
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {

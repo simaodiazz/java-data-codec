@@ -4,24 +4,21 @@ import com.github.simaodiazz.jdc.core.DataInputStream;
 import com.github.simaodiazz.jdc.core.DataOutputStream;
 import org.jetbrains.annotations.NotNull;
 
-public final class ChainBindingResolver implements FieldBindingResolver {
+import java.lang.reflect.Field;
 
-    @Override
-    public boolean supports(@NotNull FieldContext context) {
-        return context.type() == context.field().getType();
-    }
+public final class ChainBindingFactory implements NodeBindingFactory {
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    public @NotNull FieldBinding create(@NotNull FieldContext context) {
+    public @NotNull FieldBinding create(@NotNull Codec codec, @NotNull Field field) {
         return new FieldBinding() {
             @Override
-            public void inject(@NotNull DataInputStream stream, Object instance) {
+            public void inject(@NotNull DataInputStream stream, @NotNull Object instance) {
                 Object curr = instance;
                 while (stream.readBoolean()) {
                     try {
-                        final Object decoded = context.codec().decode(stream);
-                        context.field().set(curr, decoded);
+                        final Object decoded = codec.decode(stream);
+                        field.set(curr, decoded);
                         curr = decoded;
                     } catch (IllegalAccessException e) {
                         throw new RuntimeException(e);
@@ -29,13 +26,13 @@ public final class ChainBindingResolver implements FieldBindingResolver {
                 }
             }
 
-            public void extract(@NotNull DataOutputStream stream, Object instance) {
+            public void extract(@NotNull DataOutputStream stream, @NotNull Object instance) {
                 try {
-                    Object current = context.field().get(instance);
+                    Object current = field.get(instance);
                     while (current != null) {
                         stream.writeBoolean(true);
-                        context.codec().encode(stream, current);
-                        current = context.field().get(current);
+                        codec.encode(stream, current);
+                        current = field.get(current);
                     }
                     stream.writeBoolean(false);
                 } catch (IllegalAccessException e) {

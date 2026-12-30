@@ -5,7 +5,6 @@ import com.github.simaodiazz.jdc.core.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -17,7 +16,7 @@ public final class CodecProviderTest {
     @Test
     public void writeStringAndReadIt() {
         final CodecRegistry registry = CodecRegistry.builder().standards().build();
-        final var codec = registry.codecFor(String.class);
+        final Codec<String> codec = registry.codecFor(String.class);
 
         final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
         final DataOutputStream dataOutput = new DataOutputStreamImpl(byteOutput);
@@ -101,16 +100,18 @@ public final class CodecProviderTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
-    public void writeNodeListAndReadIt() {
-        final ArrayList<Node> nodes = new ArrayList<>(List.of(new Node(1, new Node(2, null)), new Node(3, null)));
+    public void writeContactListAndReadIt() {
+        final Contacts contacts = new Contacts(List.of(
+                new Contact("Ana", "910000001")
+        ));
 
-        final ArrayList<Node> decoded = writeAndRead((Class<ArrayList<Node>>) nodes.getClass(), nodes);
+        final Contacts decoded = writeAndRead(Contacts.class, contacts);
 
-        Assertions.assertEquals(nodes.size(), decoded.size());
-        for (int i = 0; i < nodes.size(); i++)
-            assertNodeEquals(nodes.get(i), decoded.get(i));
-
+        Assertions.assertEquals(contacts.list.size(), decoded.list.size());
+        for (int i = 0; i < contacts.list.size(); i++) {
+            Assertions.assertEquals(contacts.list.get(i).name, decoded.list.get(i).name);
+            Assertions.assertEquals(contacts.list.get(i).phone, decoded.list.get(i).phone);
+        }
     }
 
     @Test
@@ -128,6 +129,7 @@ public final class CodecProviderTest {
 
         final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
         codec.encode(new DataOutputStreamImpl(byteOutput), value);
+        System.out.println(Arrays.toString(byteOutput.toByteArray()));
 
         final ByteArrayInputStream byteInput = new ByteArrayInputStream(byteOutput.toByteArray());
         return codec.decode(new DataInputStreamImpl(byteInput));

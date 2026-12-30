@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Collection;
 import java.util.function.Supplier;
 
-public class CollectionCodec<T> implements Codec<Collection<T>> {
+public final class CollectionCodec<T> implements Codec<Collection<T>> {
 
     private final Codec<T> codec;
     private final Supplier<Collection<T>> supplier;

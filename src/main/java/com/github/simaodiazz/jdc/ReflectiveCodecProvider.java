@@ -2,6 +2,7 @@ package com.github.simaodiazz.jdc;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Type;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -21,7 +22,7 @@ public final class ReflectiveCodecProvider implements CodecProvider {
      * @throws CodecMissingException if deferred not exists
      */
     @Override
-    public @NotNull <T> Codec<T> codecFor(@NotNull Class<T> type) {
+    public @NotNull <T> Codec<T> codecFor(@NotNull Type type) {
         Codec<T> existing = registry.codecFor(type);
         if (existing != null)
             return existing;

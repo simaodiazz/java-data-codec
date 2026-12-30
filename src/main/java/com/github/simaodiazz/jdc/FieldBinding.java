@@ -6,8 +6,8 @@ import org.jetbrains.annotations.NotNull;
 
 public interface FieldBinding {
 
-    void inject(@NotNull DataInputStream stream, Object instance);
+    void inject(@NotNull DataInputStream stream, @NotNull Object instance);
 
-    void extract(@NotNull DataOutputStream stream, Object instance);
+    void extract(@NotNull DataOutputStream stream, @NotNull Object instance);
 
 }

@@ -2,10 +2,12 @@ package com.github.simaodiazz.jdc;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Type;
+
 public interface TypeResolver {
 
-    boolean supports(@NotNull Class<?> type);
+    boolean supports(@NotNull Type type);
 
-    <T> Codec<T> resolve(@NotNull Class<T> type);
+    <T> Codec<T> resolve(@NotNull Type type);
 
 }
