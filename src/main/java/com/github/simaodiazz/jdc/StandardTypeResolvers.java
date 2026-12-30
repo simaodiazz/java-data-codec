@@ -8,7 +8,7 @@ public final class StandardTypeResolvers {
 
     public static final Collection<Function<CodecProvider, TypeResolver>> STANDARD = List.of(
             ArrayResolver::new,
-            ObjectResolver::new
+            ChainResolver::new
     );
 
     private StandardTypeResolvers() { }
