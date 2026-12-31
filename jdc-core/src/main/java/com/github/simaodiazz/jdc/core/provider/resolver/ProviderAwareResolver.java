@@ -1,7 +1,6 @@
-package com.github.simaodiazz.jdc.core;
+package com.github.simaodiazz.jdc.core.provider.resolver;
 
-import com.github.simaodiazz.jdc.CodecProvider;
-import com.github.simaodiazz.jdc.TypeResolver;
+import com.github.simaodiazz.jdc.core.provider.CodecProvider;
 
 public abstract class ProviderAwareResolver implements TypeResolver {
 

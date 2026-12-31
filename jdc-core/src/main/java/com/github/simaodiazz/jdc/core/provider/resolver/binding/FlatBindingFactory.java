@@ -1,8 +1,8 @@
-package com.github.simaodiazz.jdc.core;
+package com.github.simaodiazz.jdc.core.provider.resolver.binding;
 
-import com.github.simaodiazz.jdc.FieldBinding;
-import com.github.simaodiazz.jdc.core.DataInputStream;
-import com.github.simaodiazz.jdc.core.DataOutputStream;
+import com.github.simaodiazz.jdc.core.provider.Codec;
+import com.github.simaodiazz.jdc.core.io.DataInputStream;
+import com.github.simaodiazz.jdc.core.io.DataOutputStream;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Field;

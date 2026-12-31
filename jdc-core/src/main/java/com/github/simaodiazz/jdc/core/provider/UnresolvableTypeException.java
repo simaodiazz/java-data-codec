@@ -1,4 +1,4 @@
-package com.github.simaodiazz.jdc.core;
+package com.github.simaodiazz.jdc.core.provider;
 
 import org.jetbrains.annotations.NotNull;
 

@@ -1,5 +1,6 @@
-package com.github.simaodiazz.jdc.core;
+package com.github.simaodiazz.jdc.core.provider.resolver;
 
+import com.github.simaodiazz.jdc.core.provider.Codec;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Type;

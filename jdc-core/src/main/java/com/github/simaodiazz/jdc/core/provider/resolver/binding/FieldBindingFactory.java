@@ -1,7 +1,6 @@
-package com.github.simaodiazz.jdc.core;
+package com.github.simaodiazz.jdc.core.provider.resolver.binding;
 
-import com.github.simaodiazz.jdc.Codec;
-import com.github.simaodiazz.jdc.FieldBinding;
+import com.github.simaodiazz.jdc.core.provider.Codec;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Field;

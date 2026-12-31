@@ -1,14 +1,14 @@
-package com.github.simaodiazz.jdc.core;
+package com.github.simaodiazz.jdc.core.provider;
 
-import com.github.simaodiazz.jdc.core.DataInputStream;
-import com.github.simaodiazz.jdc.core.DataOutputStream;
+import com.github.simaodiazz.jdc.core.io.DataInputStream;
+import com.github.simaodiazz.jdc.core.io.DataOutputStream;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-public final class StandardCodecs {
+final class StandardCodecs {
 
     private static final Codec<Boolean> BOOLEAN = Codec.of(DataOutputStream::writeBoolean, DataInputStream::readBoolean);
     private static final Codec<Byte> BYTE = Codec.of(DataOutputStream::writeByte, DataInputStream::readByte);

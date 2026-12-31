@@ -8,8 +8,8 @@
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
-            <option value="$PROJECT_DIR$/jdc-api" />
             <option value="$PROJECT_DIR$/jdc-benchmark" />
+            <option value="$PROJECT_DIR$/jdc-collection" />
             <option value="$PROJECT_DIR$/jdc-core" />
           </set>
         </option>

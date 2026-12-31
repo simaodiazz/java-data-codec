@@ -1,8 +1,9 @@
-package com.github.simaodiazz.jdc.core;
+package com.github.simaodiazz.jdc.collection;
 
-import com.github.simaodiazz.jdc.CodecProvider;
-import com.github.simaodiazz.jdc.CollectionCodec;
-import com.github.simaodiazz.jdc.ProviderAwareResolver;
+import com.github.simaodiazz.jdc.core.provider.Codec;
+import com.github.simaodiazz.jdc.core.provider.CodecMissingException;
+import com.github.simaodiazz.jdc.core.provider.CodecProvider;
+import com.github.simaodiazz.jdc.core.provider.resolver.ProviderAwareResolver;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.ParameterizedType;

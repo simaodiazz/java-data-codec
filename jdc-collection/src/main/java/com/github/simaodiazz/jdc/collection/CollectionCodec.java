@@ -1,7 +1,8 @@
-package com.github.simaodiazz.jdc.core;
+package com.github.simaodiazz.jdc.collection;
 
-import com.github.simaodiazz.jdc.core.DataInputStream;
-import com.github.simaodiazz.jdc.core.DataOutputStream;
+import com.github.simaodiazz.jdc.core.io.DataInputStream;
+import com.github.simaodiazz.jdc.core.io.DataOutputStream;
+import com.github.simaodiazz.jdc.core.provider.Codec;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;

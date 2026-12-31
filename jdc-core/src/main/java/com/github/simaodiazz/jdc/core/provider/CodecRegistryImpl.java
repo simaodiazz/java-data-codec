@@ -1,13 +1,12 @@
-package com.github.simaodiazz.jdc.core;
+package com.github.simaodiazz.jdc.core.provider;
 
-import com.github.simaodiazz.jdc.CodecRegistry;
-import com.github.simaodiazz.jdc.StandardCodecs;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class CodecRegistryImpl implements CodecRegistry {
 
@@ -42,7 +41,7 @@ public final class CodecRegistryImpl implements CodecRegistry {
 
     public static final class Builder {
 
-        private final Map<Type, Codec<?>> map = new HashMap<>();
+        private final Map<Type, Codec<?>> map = new ConcurrentHashMap<>();
 
         private Builder() { }
 
