@@ -1,10 +1,8 @@
 package com.github.simaodiazz.jdc.core.provider;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -21,7 +19,7 @@ public final class CodecRegistryImpl implements CodecRegistry {
      */
     @Override
     @SuppressWarnings("unchecked")
-    public @Nullable <T> Codec<T> codecFor(@NotNull Type type) {
+    public <T> @NotNull Codec<T> codecFor(@NotNull Type type) {
         return (Codec<T>) map.get(type);
     }
 

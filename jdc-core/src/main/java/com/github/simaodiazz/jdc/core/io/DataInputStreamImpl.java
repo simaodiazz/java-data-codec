@@ -1,8 +1,9 @@
 package com.github.simaodiazz.jdc.core.io;
 
-public final class DataInputStreamImpl extends DataInputStream {
 
-    public DataInputStreamImpl(InputStream stream) {
+final class DataInputStreamImpl extends DataInputStream {
+
+    DataInputStreamImpl(InputStream stream) {
         super(stream);
     }
 

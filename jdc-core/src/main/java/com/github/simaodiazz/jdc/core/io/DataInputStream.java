@@ -2,6 +2,10 @@ package com.github.simaodiazz.jdc.core.io;
 
 public abstract class DataInputStream extends DelegateInputStream {
 
+    public static DataInputStream of(InputStream stream) {
+        return new DataInputStreamImpl(stream);
+    }
+
     public DataInputStream(InputStream stream) {
         super(stream);
     }

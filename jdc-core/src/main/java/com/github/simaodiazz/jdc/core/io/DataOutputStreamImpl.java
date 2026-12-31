@@ -1,10 +1,12 @@
 package com.github.simaodiazz.jdc.core.io;
 
-public final class DataOutputStreamImpl extends DataOutputStream {
+import org.jetbrains.annotations.ApiStatus;
+
+final class DataOutputStreamImpl extends DataOutputStream {
 
     private final byte[] scratch = new byte[Long.BYTES];
 
-    public DataOutputStreamImpl(OutputStream stream) {
+    DataOutputStreamImpl(OutputStream stream) {
         super(stream);
     }
 

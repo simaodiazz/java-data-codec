@@ -2,6 +2,10 @@ package com.github.simaodiazz.jdc.core.io;
 
 public abstract class DataOutputStream extends DelegateOutputStream {
 
+    public static DataOutputStream of(OutputStream stream) {
+        return new DataOutputStreamImpl(stream);
+    }
+
     public DataOutputStream(OutputStream stream) {
         super(stream);
     }
