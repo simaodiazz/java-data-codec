@@ -1,14 +1,13 @@
 package com.github.simaodiazz.jdc.core.provider.resolver;
 
 import com.github.simaodiazz.jdc.core.provider.Codec;
+import com.github.simaodiazz.jdc.core.provider.TypeContext;
 import org.jetbrains.annotations.NotNull;
-
-import java.lang.reflect.Type;
 
 public interface TypeResolver {
 
-    boolean supports(@NotNull Type type);
+    boolean supports(@NotNull TypeContext type);
 
-    <T> Codec<T> resolve(@NotNull Type type);
+    <T> Codec<T> resolve(@NotNull TypeContext type);
 
 }

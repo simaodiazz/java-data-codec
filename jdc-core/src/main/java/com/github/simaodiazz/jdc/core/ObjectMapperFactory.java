@@ -53,14 +53,12 @@ public final class ObjectMapperFactory {
         }
 
         public @NotNull ObjectMapper build() {
-            final ReflectiveCodecProvider.Builder provider = ReflectiveCodecProvider.builder()
+            final var provider = ReflectiveCodecProvider.builder()
                     .registry(registry.get());
             resolvers.custom.forEach(provider::resolver);
             if (resolvers.defaults) {
-                final FlatBindingFactory flat = bindings.flat;
-                final NodeBindingFactory node = bindings.node;
                 provider.resolver(ArrayResolver::new);
-                provider.resolver(p -> new ObjectResolver(p, flat, node));
+                provider.resolver(p -> new ObjectResolver(p, bindings.flat, bindings.node));
             }
             return new ObjectMapperImpl(provider.build(), stream.initialCapacity);
         }

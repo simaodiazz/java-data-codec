@@ -7,6 +7,6 @@ import java.lang.reflect.Type;
 
 public interface CodecProvider {
 
-    <T> @NotNull Codec<T> codecFor(@NotNull Type type);
+    <T> @Nullable CodecRef<T> codecFor(@NotNull TypeContext type);
 
 }

@@ -5,10 +5,11 @@ import com.github.simaodiazz.jdc.core.io.DataOutputStream;
 import com.github.simaodiazz.jdc.core.provider.Codec;
 import com.github.simaodiazz.jdc.core.provider.CodecMissingException;
 import com.github.simaodiazz.jdc.core.provider.CodecProvider;
+import com.github.simaodiazz.jdc.core.provider.CodecRef;
+import com.github.simaodiazz.jdc.core.provider.TypeContext;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Array;
-import java.lang.reflect.Type;
 
 public final class ArrayResolver extends ProviderAwareResolver {
 
@@ -17,23 +18,24 @@ public final class ArrayResolver extends ProviderAwareResolver {
     }
 
     @Override
-    public boolean supports(@NotNull Type type) {
-        return type instanceof Class<?> clazz && clazz.isArray();
+    public boolean supports(@NotNull TypeContext context) {
+        return context.type() instanceof Class<?> clazz && clazz.isArray();
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public <T> Codec<T> resolve(@NotNull Type type) {
-        final Class<T> clazz = (Class<T>) type;
+    public <T> @NotNull Codec<T> resolve(@NotNull TypeContext context) {
+        final Class<T> clazz = (Class<T>) context.type();
         final Class<?> component = clazz.getComponentType();
-        final Codec<?> codec = provider.codecFor(component);
+        final TypeContext type = TypeContext.onlyType(component);
+        final CodecRef<?> codec = provider.codecFor(type);
         if (codec == null)
             throw new CodecMissingException(clazz);
         return (Codec<T>) create(codec, component);
     }
 
     @SuppressWarnings("unchecked")
-    private static <T> Codec<T> create(@NotNull Codec<T> codec, @NotNull Class<?> component) {
+    private static <T> @NotNull Codec<T> create(@NotNull CodecRef<T> codec, @NotNull Class<?> component) {
         return new Codec<>() {
             @Override
             public void encode(@NotNull DataOutputStream stream, @NotNull T value) {

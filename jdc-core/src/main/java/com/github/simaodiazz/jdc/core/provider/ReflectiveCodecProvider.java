@@ -23,20 +23,20 @@ public final class ReflectiveCodecProvider implements CodecProvider {
      * @throws CodecMissingException if deferred not exists
      */
     @Override
-    public @NotNull <T> Codec<T> codecFor(@NotNull Type type) {
-        Codec<T> existing = registry.codecFor(type);
+    public <T> @NotNull CodecRef<T> codecFor(@NotNull TypeContext context) {
+        final CodecRef<T> existing = registry.codecFor(context);
         if (existing != null)
             return existing;
+        final Type type = context.type();
         final Codec<T> codec = resolvers
                 .stream()
-                .filter(r -> r.supports(type))
+                .filter(r -> r.supports(context))
                 .findFirst()
                 .orElseThrow(() -> new UnresolvableTypeException(type))
-                .resolve(type);
+                .resolve(context);
         if (codec == null)
             throw new CodecMissingException(type);
-        registry.register(type, codec);
-        return codec;
+        return registry.register(type, codec);
     }
 
     public static final class Builder {

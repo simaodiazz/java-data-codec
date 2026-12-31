@@ -7,6 +7,11 @@ public class ByteArrayInputStream implements InputStream {
     protected final byte[] arr;
     protected int pos;
 
+    public ByteArrayInputStream(@NotNull ByteArrayOutputStream stream) {
+        this.arr = stream.toByteArray();
+        this.pos = 0;
+    }
+
     public ByteArrayInputStream(byte @NotNull [] arr) {
         this.arr = arr;
         this.pos = 0;

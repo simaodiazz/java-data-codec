@@ -1,6 +1,6 @@
 package com.github.simaodiazz.jdc.core.provider.resolver.binding;
 
-import com.github.simaodiazz.jdc.core.provider.Codec;
+import com.github.simaodiazz.jdc.core.provider.CodecRef;
 import com.github.simaodiazz.jdc.core.io.DataInputStream;
 import com.github.simaodiazz.jdc.core.io.DataOutputStream;
 import org.jetbrains.annotations.NotNull;
@@ -11,7 +11,7 @@ public final class ChainBindingFactory implements NodeBindingFactory {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    public @NotNull FieldBinding create(@NotNull Codec codec, @NotNull Field field) {
+    public @NotNull FieldBinding create(@NotNull CodecRef codec, @NotNull Field field) {
         return new FieldBinding() {
             @Override
             public void inject(@NotNull DataInputStream stream, @NotNull Object instance) {

@@ -2,16 +2,19 @@ package com.github.simaodiazz.jdc.core.provider.resolver;
 
 import com.github.simaodiazz.jdc.core.io.DataInputStream;
 import com.github.simaodiazz.jdc.core.io.DataOutputStream;
+import com.github.simaodiazz.jdc.core.provider.TypeContext;
 import com.github.simaodiazz.jdc.core.provider.resolver.binding.FieldBinding;
 import com.github.simaodiazz.jdc.core.provider.resolver.binding.FlatBindingFactory;
 import com.github.simaodiazz.jdc.core.provider.resolver.binding.NodeBindingFactory;
 import com.github.simaodiazz.jdc.core.provider.Codec;
 import com.github.simaodiazz.jdc.core.provider.CodecMissingException;
 import com.github.simaodiazz.jdc.core.provider.CodecProvider;
+import com.github.simaodiazz.jdc.core.provider.CodecRef;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,13 +35,14 @@ public final class ObjectResolver extends ProviderAwareResolver {
     }
 
     @Override
-    public boolean supports(@NotNull Type type) {
-        return type instanceof Class<?>;
+    public boolean supports(@NotNull TypeContext context) {
+        return context.type() instanceof Class<?>;
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public <T> @NotNull Codec<T> resolve(@NotNull Type type) {
+    public <T> @NotNull Codec<T> resolve(@NotNull TypeContext context) {
+        final Type type = context.type();
         final var pendings = threadLocal.get();
         final Codec<?> existing = pendings.get(type);
         if (existing != null)
@@ -51,13 +55,17 @@ public final class ObjectResolver extends ProviderAwareResolver {
             for (Class<?> curr = clazz; curr.getSuperclass() != null && curr != Object.class; curr = curr.getSuperclass()) {
                 final Field[] fields = curr.getDeclaredFields();
                 for (final Field field : fields) {
+                    final boolean hasStaticModifier = (field.getModifiers() & Modifier.STATIC) != 0;
+                    if (hasStaticModifier)
+                        continue;
                     field.setAccessible(true);
                     final Type fieldType = field.getGenericType();
                     FieldBinding binding;
                     if (fieldType == type) {
-                        binding = nodeBindingFactory.create(body, field);
+                        binding = nodeBindingFactory.create(CodecRef.from(body), field);
                     } else {
-                        Codec<?> codec = provider.codecFor(fieldType);
+                        final TypeContext fieldContext = new FieldContext(fieldType, field);
+                        final CodecRef<?> codec = provider.codecFor(fieldContext);
                         if (codec == null)
                             throw new CodecMissingException(fieldType);
                         binding = flatBindingFactory.create(codec, field);

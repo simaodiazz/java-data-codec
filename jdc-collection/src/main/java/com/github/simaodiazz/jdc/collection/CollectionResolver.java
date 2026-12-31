@@ -1,37 +1,78 @@
 package com.github.simaodiazz.jdc.collection;
 
-import com.github.simaodiazz.jdc.core.provider.Codec;
-import com.github.simaodiazz.jdc.core.provider.CodecMissingException;
-import com.github.simaodiazz.jdc.core.provider.CodecProvider;
+import com.github.simaodiazz.jdc.core.provider.*;
+import com.github.simaodiazz.jdc.core.provider.resolver.FieldContext;
 import com.github.simaodiazz.jdc.core.provider.resolver.ProviderAwareResolver;
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.Collection;
+import java.util.*;
+import java.util.function.IntFunction;
 
 public class CollectionResolver extends ProviderAwareResolver {
 
-    public CollectionResolver(CodecProvider provider) {
+    private final Map<Class<?>, CollectionGenerator> generators;
+
+    public CollectionResolver(CodecProvider provider, Map<Class<?>, CollectionGenerator> generators) {
         super(provider);
+        this.generators = generators;
     }
 
     @Override
-    public boolean supports(@NotNull Type type) {
-        return type instanceof ParameterizedType parameterized
+    public boolean supports(@NotNull TypeContext context) {
+        return context instanceof FieldContext field
+                && field.type() instanceof ParameterizedType parameterized
                 && parameterized.getRawType() instanceof Class<?> raw
                 && Collection.class.isAssignableFrom(raw);
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public <T> Codec<T> resolve(@NotNull Type type) {
+    public <T> @NotNull Codec<T> resolve(@NotNull TypeContext context) {
+        final FieldContext casted = (FieldContext) context;
+        final Type type = casted.type();
         final ParameterizedType parameterized = (ParameterizedType) type;
-        final Class<?> generic = (Class<?>) parameterized.getActualTypeArguments()[0];
-        final Codec<?> codec = provider.codecFor(generic);
+
+        final Class<T> generic = (Class<T>) parameterized.getActualTypeArguments()[0];
+
+        final TypeContext genericContext = TypeContext.onlyType(generic);
+        final CodecRef<T> codec = provider.codecFor(genericContext);
+
         if (codec == null)
             throw new CodecMissingException(generic);
-        return (Codec<T>) new CollectionCodec<>((Codec<T>) codec, ArrayList::new);
+
+        Field field = casted.field();
+        final CollectionType annotation = field.getAnnotation(CollectionType.class);
+        final Class<?> clazz = annotation.value();
+        final IntFunction<Collection<T>> generator = generators.get(clazz).supportFor(generic);
+
+        return (Codec<T>) new CollectionCodec<>(codec, generator);
+    }
+
+    public static final class Builder {
+
+        private final Map<Class<?>, CollectionGenerator> generators = new HashMap<>();
+
+        private Builder() { }
+
+        public @NotNull Builder generatorFor(@NotNull Class<?> type, @NotNull CollectionGenerator generator) {
+            this.generators.put(type, generator);
+            return this;
+        }
+
+        public @NotNull Builder standards() {
+            this.generators.putAll(CollectionStandardGenerators.STANDARD);
+            return this;
+        }
+
+        public @NotNull ProviderAwareResolver build(@NotNull CodecProvider provider) {
+            return new CollectionResolver(provider, generators);
+        }
+    }
+
+    public static @NotNull Builder builder() {
+        return new Builder();
     }
 }

@@ -1,5 +1,8 @@
 package com.github.simaodiazz.jdc.core;
 
+import com.github.simaodiazz.jdc.core.model.AccountModel;
+import com.github.simaodiazz.jdc.core.model.NodeModel;
+import com.github.simaodiazz.jdc.core.model.UserModel;
 import com.github.simaodiazz.jdc.core.provider.Codec;
 import com.github.simaodiazz.jdc.core.provider.CodecRegistry;
 import com.github.simaodiazz.jdc.core.provider.UnresolvableTypeException;
@@ -51,8 +54,9 @@ public final class ObjectMapperTest {
         final ObjectMapper mapper = ObjectMapperFactory.builder()
                 .registry(() -> CodecRegistry.builder()
                         .standards()
-                        .addCodec(UUID.class, uuid)
-                        .build())
+                        .codec(UUID.class, uuid)
+                        .build()
+                )
                 .stream(stream -> stream.initialCapacity(8))
                 .build();
         final AccountModel account = new AccountModel();
