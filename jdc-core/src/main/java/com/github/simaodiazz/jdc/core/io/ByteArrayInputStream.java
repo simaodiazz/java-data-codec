@@ -18,13 +18,13 @@ public abstract class ByteArrayInputStream implements InputStream {
     }
 
     public static @NotNull ByteArrayInputStream aligned(@NotNull ByteArrayOutputStream stream) {
-        if (stream instanceof AlignedArrayOutputStream)
-            return new AlignedByteArrayInputStream(stream);
+        if (stream instanceof ArrayOutputStreamImpl)
+            return new ByteArrayInputStreamImpl(stream);
         final Class<? extends OutputStream> clazz = stream.getClass();
-        throw new IncompatibleStreamException(AlignedArrayOutputStream.class, clazz);
+        throw new IncompatibleStreamException(ArrayOutputStreamImpl.class, clazz);
     }
 
     public static @NotNull ByteArrayInputStream aligned(byte @NotNull [] bytes) {
-        return new AlignedByteArrayInputStream(bytes);
+        return new ByteArrayInputStreamImpl(bytes);
     }
 }

@@ -6,6 +6,7 @@ import com.github.simaodiazz.jdc.core.provider.TypeContext;
 import com.github.simaodiazz.jdc.core.provider.Codec;
 import com.github.simaodiazz.jdc.core.provider.CodecMissingException;
 import com.github.simaodiazz.jdc.core.provider.CodecProvider;
+import com.github.simaodiazz.jdc.core.util.ReflectionUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.*;
@@ -13,8 +14,80 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
+
+import static com.github.simaodiazz.jdc.core.util.ReflectionUtil.unchecked;
 
 public final class ObjectResolver extends ProviderAwareResolver {
+
+    private static final FieldBindingFactory BOOLEAN = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeBoolean(field.getBoolean(o))))
+            .injector(unchecked((s, o) -> field.setBoolean(o, s.readBoolean())))
+            .build();
+
+    private static final FieldBindingFactory BYTE = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeByte(field.getByte(o))))
+            .injector(unchecked((s, o) -> field.setByte(o, s.readByte())))
+            .build();
+
+    private static final FieldBindingFactory CHAR = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeChar(field.getChar(o))))
+            .injector(unchecked((s, o) -> field.setChar(o, s.readChar())))
+            .build();
+
+    private static final FieldBindingFactory SHORT = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeShort(field.getShort(o))))
+            .injector(unchecked((s, o) -> field.setShort(o, s.readShort())))
+            .build();
+
+    private static final FieldBindingFactory INT = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeInt(field.getInt(o))))
+            .injector(unchecked((s, o) -> field.setInt(o, s.readInt())))
+            .build();
+
+    private static final FieldBindingFactory LONG = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeLong(field.getLong(o))))
+            .injector(unchecked((s, o) -> field.setLong(o, s.readLong())))
+            .build();
+
+    private static final FieldBindingFactory FLOAT = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeFloat(field.getFloat(o))))
+            .injector(unchecked((s, o) -> field.setFloat(o, s.readFloat())))
+            .build();
+
+    private static final FieldBindingFactory DOUBLE = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeDouble(field.getDouble(o))))
+            .injector(unchecked((s, o) -> field.setDouble(o, s.readDouble())))
+            .build();
+
+    private static final FieldBindingFactory OBJECT = (codec, field) -> {
+        @SuppressWarnings("unchecked") final Codec<Object> typed = (Codec<Object>) codec;
+        return FieldBinding
+                .builder()
+                .extractor(unchecked((o, s) -> typed.encode(s, field.get(o))))
+                .injector(unchecked((s, o) -> field.set(o, typed.decode(s))))
+                .build();
+    };
+
+    private static final Map<Type, FieldBindingFactory> FACTORIES = Map.of(
+            boolean.class, BOOLEAN,
+            byte.class, BYTE,
+            char.class, CHAR,
+            short.class, SHORT,
+            int.class, INT,
+            long.class, LONG,
+            float.class, FLOAT,
+            double.class, DOUBLE,
+            Object.class, OBJECT
+    );
 
     private final ThreadLocal<Map<Type, Codec<?>>> threadLocal = ThreadLocal.withInitial(HashMap::new);
 
@@ -36,8 +109,8 @@ public final class ObjectResolver extends ProviderAwareResolver {
         if (existing != null)
             return (Codec<T>) existing;
         final Class<T> clazz = (Class<T>) type;
-        final CompositeCodec<T> body = new CompositeCodec<>(clazz);
-        final CompositeCodec<T> deferred = new CompositeCodec<>(clazz);
+        final BindingCodec<T> body = new BindingCodec<>(clazz);
+        final BindingCodec<T> deferred = new BindingCodec<>(clazz);
         pendings.put(clazz, deferred);
         try {
             for (Class<?> curr = clazz; curr.getSuperclass() != null && curr != Object.class; curr = curr.getSuperclass()) {
@@ -68,29 +141,9 @@ public final class ObjectResolver extends ProviderAwareResolver {
         }
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static @NotNull FieldBinding flat(@NotNull Codec codec, @NotNull Field field) {
-        return new FieldBinding() {
-            @Override
-            public void inject(@NotNull DataInputStream stream, @NotNull Object instance) {
-                final Object decoded = codec.decode(stream);
-                try {
-                    field.set(instance, decoded);
-                } catch (IllegalAccessException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-
-            @Override
-            public void extract(@NotNull DataOutputStream stream, @NotNull Object instance) {
-                try {
-                    final Object assigned = field.get(instance);
-                    codec.encode(stream, assigned);
-                } catch (IllegalAccessException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-        };
+    private static @NotNull FieldBinding flat(@NotNull Codec<?> codec, @NotNull Field field) {
+        final Type type = field.getType();
+        return FACTORIES.getOrDefault(type, OBJECT).create(codec, field);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -111,7 +164,7 @@ public final class ObjectResolver extends ProviderAwareResolver {
                 }
             }
 
-            public void extract(@NotNull DataOutputStream stream, @NotNull Object instance) {
+            public void extract(@NotNull Object instance, @NotNull DataOutputStream stream) {
                 try {
                     int start = stream.getPosition();
                     int n = 0;
@@ -130,37 +183,28 @@ public final class ObjectResolver extends ProviderAwareResolver {
         };
     }
 
-    private static final class CompositeCodec<T> implements Codec<T> {
+    private static final class BindingCodec<T> implements Codec<T> {
 
-        private final Class<?> clazz;
-        private final Constructor<?> constructor;
+        private final Supplier<T> supplier;
         final List<FieldBinding> bindings;
 
-        public CompositeCodec(Class<?> clazz) {
-            this.clazz = clazz;
-            try {
-                this.constructor = clazz.getDeclaredConstructor();
-            } catch (NoSuchMethodException e) {
-                throw new RuntimeException(e);
-            }
+        public BindingCodec(@NotNull Class<T> clazz) {
+            this.supplier = ReflectionUtil.supplierFor(clazz);
             this.bindings = new ArrayList<>();
         }
 
         @Override
         public void encode(@NotNull DataOutputStream stream, @NotNull T value) {
-            bindings.forEach(codec -> codec.extract(stream, value));
+            for (final FieldBinding binding : bindings)
+                binding.extract(value, stream);
         }
 
-        @SuppressWarnings("unchecked")
         @Override
         public T decode(@NotNull DataInputStream stream) {
-            try {
-                final T instance = (T) constructor.newInstance();
-                bindings.forEach(codecs -> codecs.inject(stream, instance));
-                return instance;
-            } catch (InvocationTargetException | InstantiationException | IllegalAccessException e) {
-                throw new RuntimeException(e);
-            }
+            final T instance = supplier.get();
+            for (final FieldBinding binding : bindings)
+                binding.inject(stream, instance);
+            return instance;
         }
     }
 }

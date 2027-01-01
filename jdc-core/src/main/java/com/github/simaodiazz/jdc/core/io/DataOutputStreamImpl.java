@@ -1,13 +1,10 @@
 package com.github.simaodiazz.jdc.core.io;
 
+import java.lang.invoke.VarHandle;
+
 final class DataOutputStreamImpl extends DataOutputStream {
 
-    private final byte[] scratch = new byte[Long.BYTES];
-    private final byte[] byteScratch = new byte[Byte.BYTES];
-    private final byte[] shortScratch = new byte[Short.BYTES];
-    private final byte[] intScratch = new byte[Integer.BYTES];
-
-    DataOutputStreamImpl(OutputStream stream) {
+    DataOutputStreamImpl(ByteArrayOutputStream stream) {
         super(stream);
     }
 
@@ -23,20 +20,23 @@ final class DataOutputStreamImpl extends DataOutputStream {
 
     @Override
     public void writeShort(short val) {
-        VarHandles.SHORT.set(scratch, 0, val);
-        stream.writeBytes(scratch, 0, Short.BYTES);
+        stream.ensureCapacity(Short.BYTES);
+        VarHandles.SHORT.set(stream.arr, stream.pos, val);
+        stream.pos += Short.BYTES;
     }
 
     @Override
     public void writeInt(int val) {
-        VarHandles.INT.set(scratch, 0, val);
-        stream.writeBytes(scratch, 0, Integer.BYTES);
+        stream.ensureCapacity(Integer.BYTES);
+        VarHandles.INT.set(stream.arr, stream.pos, val);
+        stream.pos += Integer.BYTES;
     }
 
     @Override
     public void writeLong(long val) {
-        VarHandles.LONG.set(scratch, 0, val);
-        stream.writeBytes(scratch, 0, Long.BYTES);
+        stream.ensureCapacity(Long.BYTES);
+        VarHandles.LONG.set(stream.arr, stream.pos, val);
+        stream.pos += Long.BYTES;
     }
 
     @Override
@@ -53,8 +53,9 @@ final class DataOutputStreamImpl extends DataOutputStream {
 
     @Override
     public void writeBoolean(int at, boolean val) {
-        byteScratch[0] = val ? (byte) 1 : 0;
-        stream.writeBytes(at, byteScratch);
+        if (at >= stream.pos)
+            writeBoolean(val);
+        else stream.arr[at] = val ? (byte) 1 : 0;
     }
 
     @Override
@@ -64,20 +65,23 @@ final class DataOutputStreamImpl extends DataOutputStream {
 
     @Override
     public void writeShort(int at, short val) {
-        VarHandles.SHORT.set(shortScratch, 0, val);
-        stream.writeBytes(at, shortScratch);
+        if (at >= stream.pos)
+            writeShort(val);
+        else VarHandles.SHORT.set(stream.arr, at, val);
     }
 
     @Override
     public void writeInt(int at, int val) {
-        VarHandles.INT.set(intScratch, 0, val);
-        stream.writeBytes(at, intScratch);
+        if (at >= stream.pos)
+            writeInt(val);
+        else VarHandles.INT.set(stream.arr, at, val);
     }
 
     @Override
     public void writeLong(int at, long val) {
-        VarHandles.LONG.set(scratch, 0, val);
-        stream.writeBytes(at, scratch);
+        if (at >= stream.pos)
+            writeLong(val);
+        else VarHandles.LONG.set(stream.arr, at, val);
     }
 
     @Override

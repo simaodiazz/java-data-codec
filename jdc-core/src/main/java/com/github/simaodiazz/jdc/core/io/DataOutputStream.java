@@ -1,13 +1,17 @@
 package com.github.simaodiazz.jdc.core.io;
 
-public abstract class DataOutputStream extends DelegateOutputStream {
+import org.jetbrains.annotations.NotNull;
 
-    public static DataOutputStream of(OutputStream stream) {
+public abstract class DataOutputStream implements OutputStream {
+
+    public static DataOutputStream of(ByteArrayOutputStream stream) {
         return new DataOutputStreamImpl(stream);
     }
 
-    public DataOutputStream(OutputStream stream) {
-        super(stream);
+    protected final ByteArrayOutputStream stream;
+
+    public DataOutputStream(ByteArrayOutputStream stream) {
+        this.stream = stream;
     }
 
     public abstract void writeBoolean(boolean val);
@@ -35,4 +39,28 @@ public abstract class DataOutputStream extends DelegateOutputStream {
     public abstract void writeFloatArray(float[] values);
     public abstract void writeDoubleArray(double[] values);
 
+    @Override
+    public void writeByte(byte b) {
+        stream.writeByte(b);
+    }
+
+    @Override
+    public void writeBytes(byte @NotNull [] bytes) {
+        stream.writeBytes(bytes);
+    }
+
+    @Override
+    public void writeBytes(int at, byte @NotNull [] bytes) {
+        stream.writeBytes(at, bytes);
+    }
+
+    @Override
+    public void writeBytes(byte @NotNull [] bytes, int offset, int n) {
+        stream.writeBytes(bytes, offset, n);
+    }
+
+    @Override
+    public int getPosition() {
+        return stream.getPosition();
+    }
 }

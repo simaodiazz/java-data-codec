@@ -33,11 +33,13 @@ public abstract class ByteArrayOutputStream implements OutputStream {
         return Arrays.copyOf(arr, pos);
     }
 
+    protected abstract void ensureCapacity(int i);
+
     public static @NotNull ByteArrayOutputStream aligned() {
-        return new AlignedArrayOutputStream(DEFAULT_CAPACITY);
+        return new ArrayOutputStreamImpl(DEFAULT_CAPACITY);
     }
 
     public static @NotNull ByteArrayOutputStream aligned(int capacity) {
-        return new AlignedArrayOutputStream(capacity);
+        return new ArrayOutputStreamImpl(capacity);
     }
 }

@@ -1,9 +1,10 @@
 package com.github.simaodiazz.jdc.core.io;
 
+import java.nio.charset.StandardCharsets;
 
 final class DataInputStreamImpl extends DataInputStream {
 
-    DataInputStreamImpl(InputStream stream) {
+    public DataInputStreamImpl(ByteArrayInputStream stream) {
         super(stream);
     }
 
@@ -19,20 +20,23 @@ final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public short readShort() {
-        final byte [] bytes = readBytes(Short.BYTES);
-        return (short) VarHandles.SHORT.get(bytes, 0);
+        final short value = (short) VarHandles.SHORT.get(stream.arr, stream.pos);
+        stream.pos += Short.BYTES;
+        return value;
     }
 
     @Override
     public int readInt() {
-        final byte [] bytes = readBytes(Integer.BYTES);
-        return (int) VarHandles.INT.get(bytes, 0);
+        final int value = (int) VarHandles.INT.get(stream.arr, stream.pos);
+        stream.pos += Integer.BYTES;
+        return value;
     }
 
     @Override
     public long readLong() {
-        final byte [] bytes = readBytes(Long.BYTES);
-        return (long) VarHandles.LONG.get(bytes, 0);
+        final long value = (long) VarHandles.LONG.get(stream.arr, stream.pos);
+        stream.pos += Long.BYTES;
+        return value;
     }
 
     @Override
@@ -48,13 +52,27 @@ final class DataInputStreamImpl extends DataInputStream {
     }
 
     @Override
+    public String readString() {
+        final int n = readInt();
+        if (n < 0)
+            return null;
+        final String value = new String(stream.arr, stream.pos, n, StandardCharsets.UTF_8);
+        stream.pos += n;
+        return value;
+    }
+
+    @Override
     public byte[] readByteArray() {
-        return readBytes(readLength());
+        final int n = readInt();
+        return n < 0 ? null : readBytes(n);
     }
 
     @Override
     public boolean[] readBooleanArray() {
-        final boolean[] values = new boolean[readLength()];
+        final int n = readInt();
+        if (n < 0)
+            return null;
+        final boolean[] values = new boolean[n];
         for (int i = 0; i < values.length; i++)
             values[i] = readBoolean();
         return values;
@@ -62,7 +80,10 @@ final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public char[] readCharArray() {
-        final char[] values = new char[readLength()];
+        final int n = readInt();
+        if (n < 0)
+            return null;
+        final char[] values = new char[n];
         for (int i = 0; i < values.length; i++)
             values[i] = readChar();
         return values;
@@ -70,7 +91,10 @@ final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public short[] readShortArray() {
-        final short[] values = new short[readLength()];
+        final int n = readInt();
+        if (n < 0)
+            return null;
+        final short[] values = new short[n];
         for (int i = 0; i < values.length; i++)
             values[i] = readShort();
         return values;
@@ -78,7 +102,10 @@ final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public int[] readIntArray() {
-        final int[] values = new int[readLength()];
+        final int n = readInt();
+        if (n < 0)
+            return null;
+        final int[] values = new int[n];
         for (int i = 0; i < values.length; i++)
             values[i] = readInt();
         return values;
@@ -86,7 +113,10 @@ final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public long[] readLongArray() {
-        final long[] values = new long[readLength()];
+        final int n = readInt();
+        if (n < 0)
+            return null;
+        final long[] values = new long[n];
         for (int i = 0; i < values.length; i++)
             values[i] = readLong();
         return values;
@@ -94,7 +124,10 @@ final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public float[] readFloatArray() {
-        final float[] values = new float[readLength()];
+        final int n = readInt();
+        if (n < 0)
+            return null;
+        final float[] values = new float[n];
         for (int i = 0; i < values.length; i++)
             values[i] = readFloat();
         return values;
@@ -102,16 +135,12 @@ final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public double[] readDoubleArray() {
-        final double[] values = new double[readLength()];
+        final int n = readInt();
+        if (n < 0)
+            return null;
+        final double[] values = new double[n];
         for (int i = 0; i < values.length; i++)
             values[i] = readDouble();
         return values;
-    }
-
-    private int readLength() {
-        final int length = readInt();
-        if (length < 0)
-            throw new IllegalStateException("negative array length: " + length);
-        return length;
     }
 }

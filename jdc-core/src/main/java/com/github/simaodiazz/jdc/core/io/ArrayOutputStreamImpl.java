@@ -4,11 +4,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 
-final class AlignedArrayOutputStream extends ByteArrayOutputStream {
+final class ArrayOutputStreamImpl extends ByteArrayOutputStream {
 
-    static final int FORMAT_ID = 1;
-
-    public AlignedArrayOutputStream(int capacity) {
+    public ArrayOutputStreamImpl(int capacity) {
         super(capacity);
     }
 
@@ -40,7 +38,8 @@ final class AlignedArrayOutputStream extends ByteArrayOutputStream {
         pos += n;
     }
 
-    private void ensureCapacity(int n) {
+    @Override
+    protected void ensureCapacity(int n) {
         int required = pos + n;
         if (required < arr.length)
             return;

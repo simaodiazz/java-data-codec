@@ -2,13 +2,13 @@ package com.github.simaodiazz.jdc.core.io;
 
 import org.jetbrains.annotations.NotNull;
 
-final class AlignedByteArrayInputStream extends ByteArrayInputStream {
+final class ByteArrayInputStreamImpl extends ByteArrayInputStream {
 
-    public AlignedByteArrayInputStream(@NotNull ByteArrayOutputStream stream) {
+    public ByteArrayInputStreamImpl(@NotNull ByteArrayOutputStream stream) {
         super(stream);
     }
 
-    public AlignedByteArrayInputStream(byte @NotNull [] arr) {
+    public ByteArrayInputStreamImpl(byte @NotNull [] arr) {
         super(arr);
     }
 

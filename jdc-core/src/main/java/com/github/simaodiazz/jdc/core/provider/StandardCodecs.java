@@ -57,16 +57,11 @@ final class StandardCodecs {
             stream.writeInt(NULL_STRING_VALUE);
             return;
         }
-        final byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
-        stream.writeInt(bytes.length);
-        stream.writeBytes(bytes);
+        byte[] arr = value.getBytes(StandardCharsets.UTF_8);
+        stream.writeByteArray(arr);
     }
 
     private static @Nullable String readString(@NotNull DataInputStream stream) {
-        final int length = stream.readInt();
-        if (length == NULL_STRING_VALUE)
-            return null;
-        final byte [] bytes = stream.readBytes(length);
-        return new String(bytes, StandardCharsets.UTF_8);
+        return stream.readString();
     }
 }
