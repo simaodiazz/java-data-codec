@@ -10,8 +10,6 @@ import com.github.simaodiazz.jdc.core.provider.CodecProvider;
 import com.github.simaodiazz.jdc.core.provider.ReflectiveCodecProvider;
 import com.github.simaodiazz.jdc.core.provider.TypeContext;
 import com.github.simaodiazz.jdc.core.provider.resolver.ObjectResolver;
-import com.github.simaodiazz.jdc.core.provider.resolver.binding.ChainBindingFactory;
-import com.github.simaodiazz.jdc.core.provider.resolver.binding.FlatBindingFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -56,9 +54,9 @@ public final class MapStandardGeneratorTest {
                 MapStandardGenerator.TREE_MAP.generateFor(Integer.class, Integer.class));
         final Map<Integer, Integer> map = Map.of(2, 20, 1, 10);
 
-        final ByteArrayOutputStream bytes = new ByteArrayOutputStream(16);
+        final ByteArrayOutputStream bytes = ByteArrayOutputStream.aligned(16);
         codec.encode(DataOutputStream.of(bytes), map);
-        final Map<Integer, Integer> decoded = codec.decode(DataInputStream.of(new ByteArrayInputStream(bytes)));
+        final Map<Integer, Integer> decoded = codec.decode(DataInputStream.of(ByteArrayInputStream.aligned(bytes)));
 
         Assertions.assertInstanceOf(TreeMap.class, decoded);
         Assertions.assertEquals(map, decoded);
@@ -68,14 +66,14 @@ public final class MapStandardGeneratorTest {
     public void writeMapFieldAndReadIt() {
         final CodecProvider provider = ReflectiveCodecProvider.builder()
                 .resolver(p -> new MapResolver(p, MapStandardGenerator.STANDARD))
-                .resolver(p -> new ObjectResolver(p, FlatBindingFactory.standard(), new ChainBindingFactory()))
+                .resolver(ObjectResolver::new)
                 .build();
         final Codec<MapModel> codec = provider.codecFor(TypeContext.onlyType(MapModel.class));
         final MapModel model = new MapModel(new HashMap<>(Map.of("a", "1")));
 
-        final ByteArrayOutputStream bytes = new ByteArrayOutputStream(64);
+        final ByteArrayOutputStream bytes = ByteArrayOutputStream.aligned(64);
         codec.encode(DataOutputStream.of(bytes), model);
-        final MapModel decoded = codec.decode(DataInputStream.of(new ByteArrayInputStream(bytes)));
+        final MapModel decoded = codec.decode(DataInputStream.of(ByteArrayInputStream.aligned(bytes)));
 
         Assertions.assertEquals(model.map, decoded.map);
     }

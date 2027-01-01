@@ -6,7 +6,7 @@ import java.lang.reflect.Type;
 
 public interface CodecRegistry extends CodecProvider {
 
-    <T> @NotNull CodecRef<T> register(@NotNull Type type, @NotNull Codec<T> codec);
+    <T> @NotNull Codec<T> register(@NotNull Type type, @NotNull Codec<T> codec);
 
     void unregister(@NotNull Type type);
 

@@ -1,10 +1,11 @@
 package com.github.simaodiazz.jdc.core.io;
 
-import org.jetbrains.annotations.ApiStatus;
-
 final class DataOutputStreamImpl extends DataOutputStream {
 
     private final byte[] scratch = new byte[Long.BYTES];
+    private final byte[] byteScratch = new byte[Byte.BYTES];
+    private final byte[] shortScratch = new byte[Short.BYTES];
+    private final byte[] intScratch = new byte[Integer.BYTES];
 
     DataOutputStreamImpl(OutputStream stream) {
         super(stream);
@@ -48,6 +49,45 @@ final class DataOutputStreamImpl extends DataOutputStream {
     public void writeDouble(double val) {
         long parsed = Double.doubleToLongBits(val);
         writeLong(parsed);
+    }
+
+    @Override
+    public void writeBoolean(int at, boolean val) {
+        byteScratch[0] = val ? (byte) 1 : 0;
+        stream.writeBytes(at, byteScratch);
+    }
+
+    @Override
+    public void writeChar(int at, char val) {
+        writeShort(at, (short) val);
+    }
+
+    @Override
+    public void writeShort(int at, short val) {
+        VarHandles.SHORT.set(shortScratch, 0, val);
+        stream.writeBytes(at, shortScratch);
+    }
+
+    @Override
+    public void writeInt(int at, int val) {
+        VarHandles.INT.set(intScratch, 0, val);
+        stream.writeBytes(at, intScratch);
+    }
+
+    @Override
+    public void writeLong(int at, long val) {
+        VarHandles.LONG.set(scratch, 0, val);
+        stream.writeBytes(at, scratch);
+    }
+
+    @Override
+    public void writeFloat(int at, float val) {
+        writeInt(at, Float.floatToIntBits(val));
+    }
+
+    @Override
+    public void writeDouble(int at, double val) {
+        writeLong(at, Double.doubleToLongBits(val));
     }
 
     @Override

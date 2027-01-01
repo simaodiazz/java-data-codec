@@ -9,10 +9,10 @@ import com.github.simaodiazz.jdc.core.model.UserModel;
 import com.github.simaodiazz.jdc.core.provider.*;
 import com.github.simaodiazz.jdc.core.provider.resolver.ArrayResolver;
 import com.github.simaodiazz.jdc.core.provider.resolver.ObjectResolver;
-import com.github.simaodiazz.jdc.core.provider.resolver.binding.ChainBindingFactory;
-import com.github.simaodiazz.jdc.core.provider.resolver.binding.FlatBindingFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
 
 public final class CodecProviderTest {
 
@@ -25,14 +25,14 @@ public final class CodecProviderTest {
         final TypeContext type = TypeContext.onlyType(String.class);
         final Codec<String> codec = registry.codecFor(type);
 
-        final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
+        final ByteArrayOutputStream byteOutput = ByteArrayOutputStream.aligned(100);
         final DataOutputStream dataOutput = DataOutputStream.of(byteOutput);
         Assertions.assertNotNull(codec);
         codec.encode(dataOutput, HELLO_WORLD);
 
         final byte [] bytes = byteOutput.toByteArray();
 
-        final ByteArrayInputStream byteInput = new ByteArrayInputStream(bytes);
+        final ByteArrayInputStream byteInput = ByteArrayInputStream.aligned(bytes);
         final DataInputStream dataInput = DataInputStream.of(byteInput);
         final String decoded = codec.decode(dataInput);
 
@@ -54,10 +54,10 @@ public final class CodecProviderTest {
         final Codec<int[]> codec = provider.codecFor(type);
         Assertions.assertNotNull(codec);
 
-        final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
+        final ByteArrayOutputStream byteOutput = ByteArrayOutputStream.aligned(100);
         codec.encode(DataOutputStream.of(byteOutput), arr);
 
-        final ByteArrayInputStream byteInput = new ByteArrayInputStream(byteOutput.toByteArray());
+        final ByteArrayInputStream byteInput = ByteArrayInputStream.aligned(byteOutput.toByteArray());
         Assertions.assertArrayEquals(arr,codec.decode(DataInputStream.of(byteInput)));
     }
 
@@ -69,10 +69,10 @@ public final class CodecProviderTest {
         final Codec<UserModel[]> codec = provider.codecFor(typeContext);
         Assertions.assertNotNull(codec);
 
-        final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
+        final ByteArrayOutputStream byteOutput = ByteArrayOutputStream.aligned(100);
         codec.encode(DataOutputStream.of(byteOutput), users);
 
-        final ByteArrayInputStream byteInput = new ByteArrayInputStream(byteOutput.toByteArray());
+        final ByteArrayInputStream byteInput = ByteArrayInputStream.aligned(byteOutput.toByteArray());
         final UserModel[] decoded = codec.decode(DataInputStream.of(byteInput));
 
         Assertions.assertEquals(users.length, decoded.length);
@@ -90,9 +90,9 @@ public final class CodecProviderTest {
 
     @Test
     public void writeNodeAndReadIt() {
-        final NodeModel node = new NodeModel(1, new NodeModel(2, new NodeModel(3, null)));
-
-        assertNodeEquals(node, writeAndRead(NodeModel.class, node));
+        final NodeModel node = new NodeModel(13, new NodeModel(14, new NodeModel(15, null)));
+        final NodeModel copy = writeAndRead(NodeModel.class, node);
+        assertNodeEquals(node, copy);
     }
 
     @Test
@@ -118,7 +118,7 @@ public final class CodecProviderTest {
     private static CodecProvider standardProvider() {
         return ReflectiveCodecProvider.builder()
                 .resolver(ArrayResolver::new)
-                .resolver(provider -> new ObjectResolver(provider, FlatBindingFactory.standard(), new ChainBindingFactory()))
+                .resolver(ObjectResolver::new)
                 .build();
     }
 
@@ -127,13 +127,13 @@ public final class CodecProviderTest {
         final TypeContext type = TypeContext.onlyType(clazz);
         final Codec<T> codec = provider.codecFor(type);
 
-        final ByteArrayOutputStream bytesOutput = new ByteArrayOutputStream(100);
+        final ByteArrayOutputStream bytesOutput = ByteArrayOutputStream.aligned(100);
         Assertions.assertNotNull(codec);
 
         final DataOutputStream output = DataOutputStream.of(bytesOutput);
         codec.encode(output, value);
 
-        final ByteArrayInputStream bytesInput = new ByteArrayInputStream(bytesOutput);
+        final ByteArrayInputStream bytesInput = ByteArrayInputStream.aligned(bytesOutput);
         final DataInputStream input = DataInputStream.of(bytesInput);
         return codec.decode(input);
     }
@@ -155,10 +155,10 @@ public final class CodecProviderTest {
         final Codec<UserModel> codec = provider.codecFor(type);
         Assertions.assertNotNull(codec);
 
-        final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
+        final ByteArrayOutputStream byteOutput = ByteArrayOutputStream.aligned(100);
         codec.encode(DataOutputStream.of(byteOutput), USER_MODEL_TEST);
 
-        final ByteArrayInputStream byteInput = new ByteArrayInputStream(byteOutput.toByteArray());
+        final ByteArrayInputStream byteInput = ByteArrayInputStream.aligned(byteOutput.toByteArray());
         return codec.decode(DataInputStream.of(byteInput));
     }
 }

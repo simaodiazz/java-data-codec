@@ -4,7 +4,7 @@ import org.jetbrains.annotations.NotNull;
 
 public final class StreamConfigurer {
 
-    int initialCapacity = 64;
+    int initialCapacity = 128;
 
     StreamConfigurer() { }
 

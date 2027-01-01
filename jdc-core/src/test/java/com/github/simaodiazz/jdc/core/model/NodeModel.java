@@ -2,8 +2,8 @@ package com.github.simaodiazz.jdc.core.model;
 
 public class NodeModel {
 
-    public int value;
     public NodeModel next;
+    public int value;
 
     public NodeModel() { }
 

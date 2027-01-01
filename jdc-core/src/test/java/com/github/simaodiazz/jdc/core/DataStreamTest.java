@@ -8,11 +8,11 @@ public final class DataStreamTest {
 
     @Test
     void writeIntAndReadIt() {
-        ByteArrayOutputStream byteArrayOutput = new ByteArrayOutputStream(4);
+        ByteArrayOutputStream byteArrayOutput = ByteArrayOutputStream.aligned(4);
         DataOutputStream dataOutputStream = DataOutputStream.of(byteArrayOutput);
         dataOutputStream.writeInt(50);
         final byte [] arr = byteArrayOutput.toByteArray();
-        ByteArrayInputStream byteArrayInput = new ByteArrayInputStream(arr);
+        ByteArrayInputStream byteArrayInput = ByteArrayInputStream.aligned(arr);
         DataInputStream dataInputStream = DataInputStream.of(byteArrayInput);
         final int readed = dataInputStream.readInt();
         Assertions.assertEquals(50, readed);
@@ -20,11 +20,11 @@ public final class DataStreamTest {
 
     @Test
     void writeDoubleAndReadIt() {
-        ByteArrayOutputStream byteArrayOutput = new ByteArrayOutputStream(4);
+        ByteArrayOutputStream byteArrayOutput = ByteArrayOutputStream.aligned(4);
         DataOutputStream dataOutputStream = DataOutputStream.of(byteArrayOutput);
         dataOutputStream.writeDouble(50.5);
         final byte [] arr = byteArrayOutput.toByteArray();
-        ByteArrayInputStream byteArrayInput = new ByteArrayInputStream(arr);
+        ByteArrayInputStream byteArrayInput = ByteArrayInputStream.aligned(arr);
         DataInputStream dataInputStream = DataInputStream.of(byteArrayInput);
         final double readed = dataInputStream.readDouble();
         Assertions.assertEquals(50.5, readed);

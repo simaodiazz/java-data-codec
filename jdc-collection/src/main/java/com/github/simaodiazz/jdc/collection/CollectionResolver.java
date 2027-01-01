@@ -38,7 +38,7 @@ public class CollectionResolver extends ProviderAwareResolver {
         final Class<T> generic = (Class<T>) parameterized.getActualTypeArguments()[0];
 
         final TypeContext genericContext = TypeContext.onlyType(generic);
-        final CodecRef<T> codec = provider.codecFor(genericContext);
+        final Codec<T> codec = provider.codecFor(genericContext);
 
         if (codec == null)
             throw new CodecMissingException(generic);

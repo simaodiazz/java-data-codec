@@ -7,9 +7,9 @@ import java.lang.reflect.Type;
 
 public interface CodecProvider {
 
-    <T> @Nullable CodecRef<T> codecFor(@NotNull TypeContext type);
+    <T> @Nullable Codec<T> codecFor(@NotNull TypeContext type);
 
-    default <T> @Nullable CodecRef<T> codecFor(@NotNull Class<T> clazz) {
+    default <T> @Nullable Codec<T> codecFor(@NotNull Class<T> clazz) {
         final TypeContext context = TypeContext.onlyType(clazz);
         return codecFor(context);
     }

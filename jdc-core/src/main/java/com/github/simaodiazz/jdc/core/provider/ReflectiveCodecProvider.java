@@ -23,8 +23,8 @@ public final class ReflectiveCodecProvider implements CodecProvider {
      * @throws CodecMissingException if deferred not exists
      */
     @Override
-    public <T> @NotNull CodecRef<T> codecFor(@NotNull TypeContext context) {
-        final CodecRef<T> existing = registry.codecFor(context);
+    public <T> @NotNull Codec<T> codecFor(@NotNull TypeContext context) {
+        final Codec<T> existing = registry.codecFor(context);
         if (existing != null)
             return existing;
         final Type type = context.type();

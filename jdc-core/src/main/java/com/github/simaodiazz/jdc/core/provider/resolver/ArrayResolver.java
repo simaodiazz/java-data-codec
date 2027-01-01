@@ -5,7 +5,6 @@ import com.github.simaodiazz.jdc.core.io.DataOutputStream;
 import com.github.simaodiazz.jdc.core.provider.Codec;
 import com.github.simaodiazz.jdc.core.provider.CodecMissingException;
 import com.github.simaodiazz.jdc.core.provider.CodecProvider;
-import com.github.simaodiazz.jdc.core.provider.CodecRef;
 import com.github.simaodiazz.jdc.core.provider.TypeContext;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,21 +27,22 @@ public final class ArrayResolver extends ProviderAwareResolver {
         final Class<T> clazz = (Class<T>) context.type();
         final Class<?> component = clazz.getComponentType();
         final TypeContext type = TypeContext.onlyType(component);
-        final CodecRef<?> codec = provider.codecFor(type);
+        final Codec<?> codec = provider.codecFor(type);
         if (codec == null)
             throw new CodecMissingException(clazz);
         return (Codec<T>) create(codec, component);
     }
 
     @SuppressWarnings("unchecked")
-    private static <T> @NotNull Codec<T> create(@NotNull CodecRef<T> codec, @NotNull Class<?> component) {
+    private static <T> @NotNull Codec<T> create(@NotNull Codec<T> codec, @NotNull Class<?> component) {
         return new Codec<>() {
             @Override
             public void encode(@NotNull DataOutputStream stream, @NotNull T value) {
-                int n = Array.getLength(value);
+                final Object[] array = (Object[]) value;
+                final int n = array.length;
                 stream.writeInt(n);
-                for (int i = 0; i < n; i++) {
-                    final T element = (T) Array.get(value, i);
+                for (Object o : array) {
+                    final T element = (T) o;
                     codec.encode(stream, element);
                 }
             }
@@ -50,10 +50,10 @@ public final class ArrayResolver extends ProviderAwareResolver {
             @Override
             public T decode(@NotNull DataInputStream stream) {
                 int n = stream.readInt();
-                final Object arr = Array.newInstance(component, n);
+                final T[] arr = (T[]) Array.newInstance(component, n);
                 for (int i = 0; i < n; i++) {
                     T element = codec.decode(stream);
-                    Array.set(arr, i, element);
+                    arr[i] = element;
                 }
                 return (T) arr;
             }

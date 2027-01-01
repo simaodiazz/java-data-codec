@@ -14,40 +14,40 @@ public final class ByteArrayStreamTest {
 
     @Test
     void writeByteAndReadIt() {
-        final ByteArrayOutputStream output = new ByteArrayOutputStream(1);
+        final ByteArrayOutputStream output = ByteArrayOutputStream.aligned(1);
         output.writeByte(VALUE);
         final byte [] arr = output.toByteArray();
-        final ByteArrayInputStream input = new ByteArrayInputStream(arr);
+        final ByteArrayInputStream input = ByteArrayInputStream.aligned(arr);
         byte readed = input.readByte();
         Assertions.assertEquals(VALUE, readed);
     }
 
     @Test
     void writeBytesAndReadThem() {
-        final ByteArrayOutputStream output = new ByteArrayOutputStream(4);
+        final ByteArrayOutputStream output = ByteArrayOutputStream.aligned(4);
         output.writeBytes(VALUES);
         final byte [] arr = output.toByteArray();
-        final ByteArrayInputStream input = new ByteArrayInputStream(arr);
+        final ByteArrayInputStream input = ByteArrayInputStream.aligned(arr);
         byte [] readed = input.readAllBytes();
         Assertions.assertArrayEquals(VALUES, readed);
     }
 
     @Test
     void writeBytesWithOffsetAndReadThem() {
-        final ByteArrayOutputStream output = new ByteArrayOutputStream(4);
+        final ByteArrayOutputStream output = ByteArrayOutputStream.aligned(4);
         output.writeBytes(VALUES, 2, VALUES.length);
         final byte [] arr = output.toByteArray();
-        final ByteArrayInputStream input = new ByteArrayInputStream(arr);
+        final ByteArrayInputStream input = ByteArrayInputStream.aligned(arr);
         byte [] readed = input.readAllBytes();
         Assertions.assertArrayEquals(VALUES_WITH_2_OFFSET, readed);
     }
 
     @Test
     void writeBytesAndSequentialReadThem() {
-        final ByteArrayOutputStream output = new ByteArrayOutputStream(4);
+        final ByteArrayOutputStream output = ByteArrayOutputStream.aligned(4);
         output.writeBytes(VALUES);
         final byte [] arr = output.toByteArray();
-        final ByteArrayInputStream input = new ByteArrayInputStream(arr);
+        final ByteArrayInputStream input = ByteArrayInputStream.aligned(arr);
         for (final byte value : VALUES)
             Assertions.assertEquals(value, input.readByte());
         Assertions.assertThrows(IndexOutOfBoundsException.class, input::readByte);
@@ -56,6 +56,6 @@ public final class ByteArrayStreamTest {
     @Test
     void exceedMaximumCapacityOutputBuffer() {
         Assertions.assertThrowsExactly(ByteArrayCapacityOverflowException.class,
-                () -> new ByteArrayOutputStream(ByteArrayOutputStream.DEFAULT_MAX_ARRAY_SIZE + 1));
+                () -> ByteArrayOutputStream.aligned(ByteArrayOutputStream.DEFAULT_MAX_ARRAY_SIZE + 1));
     }
 }

@@ -1,4 +1,4 @@
-package com.github.simaodiazz.jdc.core.provider.resolver.binding;
+package com.github.simaodiazz.jdc.core.provider.resolver;
 
 import com.github.simaodiazz.jdc.core.io.DataInputStream;
 import com.github.simaodiazz.jdc.core.io.DataOutputStream;

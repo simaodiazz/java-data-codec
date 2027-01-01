@@ -1,6 +1,6 @@
 package com.github.simaodiazz.jdc.core.io;
 
-public interface InputStream {
+public interface    InputStream {
 
     byte readByte();
 

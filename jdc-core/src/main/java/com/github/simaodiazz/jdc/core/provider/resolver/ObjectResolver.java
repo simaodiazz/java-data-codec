@@ -3,19 +3,12 @@ package com.github.simaodiazz.jdc.core.provider.resolver;
 import com.github.simaodiazz.jdc.core.io.DataInputStream;
 import com.github.simaodiazz.jdc.core.io.DataOutputStream;
 import com.github.simaodiazz.jdc.core.provider.TypeContext;
-import com.github.simaodiazz.jdc.core.provider.resolver.binding.FieldBinding;
-import com.github.simaodiazz.jdc.core.provider.resolver.binding.FlatBindingFactory;
-import com.github.simaodiazz.jdc.core.provider.resolver.binding.NodeBindingFactory;
 import com.github.simaodiazz.jdc.core.provider.Codec;
 import com.github.simaodiazz.jdc.core.provider.CodecMissingException;
 import com.github.simaodiazz.jdc.core.provider.CodecProvider;
-import com.github.simaodiazz.jdc.core.provider.CodecRef;
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Modifier;
-import java.lang.reflect.Type;
+import java.lang.reflect.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,13 +18,8 @@ public final class ObjectResolver extends ProviderAwareResolver {
 
     private final ThreadLocal<Map<Type, Codec<?>>> threadLocal = ThreadLocal.withInitial(HashMap::new);
 
-    private final FlatBindingFactory flatBindingFactory;
-    private final NodeBindingFactory nodeBindingFactory;
-
-    public ObjectResolver(@NotNull CodecProvider provider, @NotNull FlatBindingFactory flatBindingFactory, @NotNull NodeBindingFactory nodeBindingFactory) {
+    public ObjectResolver(@NotNull CodecProvider provider) {
         super(provider);
-        this.flatBindingFactory = flatBindingFactory;
-        this.nodeBindingFactory = nodeBindingFactory;
     }
 
     @Override
@@ -62,13 +50,13 @@ public final class ObjectResolver extends ProviderAwareResolver {
                     final Type fieldType = field.getGenericType();
                     FieldBinding binding;
                     if (fieldType == type) {
-                        binding = nodeBindingFactory.create(CodecRef.from(body), field);
+                        binding = chain(body, field);
                     } else {
                         final TypeContext fieldContext = new FieldContext(fieldType, field);
-                        final CodecRef<?> codec = provider.codecFor(fieldContext);
+                        final Codec<?> codec = provider.codecFor(fieldContext);
                         if (codec == null)
                             throw new CodecMissingException(fieldType);
-                        binding = flatBindingFactory.create(codec, field);
+                        binding = flat(codec, field);
                         body.bindings.add(binding);
                     }
                     deferred.bindings.add(binding);
@@ -80,13 +68,81 @@ public final class ObjectResolver extends ProviderAwareResolver {
         }
     }
 
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static @NotNull FieldBinding flat(@NotNull Codec codec, @NotNull Field field) {
+        return new FieldBinding() {
+            @Override
+            public void inject(@NotNull DataInputStream stream, @NotNull Object instance) {
+                final Object decoded = codec.decode(stream);
+                try {
+                    field.set(instance, decoded);
+                } catch (IllegalAccessException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+
+            @Override
+            public void extract(@NotNull DataOutputStream stream, @NotNull Object instance) {
+                try {
+                    final Object assigned = field.get(instance);
+                    codec.encode(stream, assigned);
+                } catch (IllegalAccessException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        };
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static @NotNull FieldBinding chain(@NotNull Codec codec, @NotNull Field field) {
+        return new FieldBinding() {
+            @Override
+            public void inject(@NotNull DataInputStream stream, @NotNull Object instance) {
+                Object curr = instance;
+                int n = stream.readInt();
+                for (int i = 0; i < n; i++) {
+                    try {
+                        final var decoded = codec.decode(stream);
+                        field.set(curr, decoded);
+                        curr = decoded;
+                    } catch (IllegalAccessException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            }
+
+            public void extract(@NotNull DataOutputStream stream, @NotNull Object instance) {
+                try {
+                    int start = stream.getPosition();
+                    int n = 0;
+                    stream.writeInt(n); // reserve 4 bytes
+                    Object current = field.get(instance);
+                    while (current != null) {
+                        codec.encode(stream, current);
+                        current = field.get(current);
+                        n++;
+                    }
+                    stream.writeInt(start, n);
+                } catch (IllegalAccessException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        };
+    }
+
     private static final class CompositeCodec<T> implements Codec<T> {
 
         private final Class<?> clazz;
-        public final List<FieldBinding> bindings;
+        private final Constructor<?> constructor;
+        final List<FieldBinding> bindings;
 
         public CompositeCodec(Class<?> clazz) {
             this.clazz = clazz;
+            try {
+                this.constructor = clazz.getDeclaredConstructor();
+            } catch (NoSuchMethodException e) {
+                throw new RuntimeException(e);
+            }
             this.bindings = new ArrayList<>();
         }
 
@@ -99,10 +155,10 @@ public final class ObjectResolver extends ProviderAwareResolver {
         @Override
         public T decode(@NotNull DataInputStream stream) {
             try {
-                final T instance = (T) clazz.getDeclaredConstructor().newInstance();
+                final T instance = (T) constructor.newInstance();
                 bindings.forEach(codecs -> codecs.inject(stream, instance));
                 return instance;
-            } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+            } catch (InvocationTargetException | InstantiationException | IllegalAccessException e) {
                 throw new RuntimeException(e);
             }
         }

@@ -4,8 +4,6 @@ import com.github.simaodiazz.jdc.core.provider.CodecRegistry;
 import com.github.simaodiazz.jdc.core.provider.ReflectiveCodecProvider;
 import com.github.simaodiazz.jdc.core.provider.resolver.ArrayResolver;
 import com.github.simaodiazz.jdc.core.provider.resolver.ObjectResolver;
-import com.github.simaodiazz.jdc.core.provider.resolver.binding.FlatBindingFactory;
-import com.github.simaodiazz.jdc.core.provider.resolver.binding.NodeBindingFactory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
@@ -27,7 +25,6 @@ public final class ObjectMapperFactory {
 
         private Supplier<CodecRegistry> registry = () -> CodecRegistry.builder().standards().build();
         private final ResolversConfigurer resolvers = new ResolversConfigurer();
-        private final BindingsConfigurer bindings = new BindingsConfigurer();
         private final StreamConfigurer stream = new StreamConfigurer();
 
         private Builder() { }
@@ -42,11 +39,6 @@ public final class ObjectMapperFactory {
             return this;
         }
 
-        public @NotNull Builder bindings(@NotNull Consumer<BindingsConfigurer> customizer) {
-            customizer.accept(bindings);
-            return this;
-        }
-
         public @NotNull Builder stream(@NotNull Consumer<StreamConfigurer> customizer) {
             customizer.accept(stream);
             return this;
@@ -58,7 +50,7 @@ public final class ObjectMapperFactory {
             resolvers.custom.forEach(provider::resolver);
             if (resolvers.defaults) {
                 provider.resolver(ArrayResolver::new);
-                provider.resolver(p -> new ObjectResolver(p, bindings.flat, bindings.node));
+                provider.resolver(ObjectResolver::new);
             }
             return new ObjectMapperImpl(provider.build(), stream.initialCapacity);
         }
