@@ -8,7 +8,19 @@ Lightweight reflection-based binary serialization library for Java objects.
 |---|---|
 | `jdc-core` | `ObjectMapper`, codecs, resolvers and byte streams |
 | `jdc-collection` | Support for collection fields |
-| `jdc-benchmark` | Benchmarks (not written yet) |
+| `jdc-benchmark` | JMH benchmarks against other libraries |
+
+## Performance
+
+![Benchmarks of jdc against Kryo, Jackson, Gson and Java serialization for a small object, a nested object and a linked chain](docs/benchmark.svg)
+
+A short run (1 fork, 5 iterations of 1 s) on an Apple M4 with JDK 26, over three shapes: a small flat object, a nested object with lists and a map, and a linked chain of 900 nodes. Kryo is usually faster and always more compact; jdc encodes the chain faster than Kryo but allocates more memory. Gson and Jackson write JSON, which carries field names, so they are not a like-for-like comparison. Results will vary with the shape of your objects.
+
+Run it yourself:
+
+```bash
+sh ./gradlew :jdc-benchmark:jmh
+```
 
 ## Usage
 

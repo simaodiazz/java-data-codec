@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="578" viewBox="0 0 900 578" font-family="system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-label="Benchmarks of jdc against Kryo, Jackson, Gson and Java serialization for a small object, a nested object and a linked chain">
+<rect width="900" height="578" rx="8" fill="#fcfcfb"/>
+<text x="24" y="30" font-size="12" fill="#52514e" text-anchor="start" font-weight="400">Lower is better · JMH average time · Apple M4 · each panel has its own scale</text>
+<text x="24" y="66" font-size="14" font-weight="600" fill="#0b0b0b">Small flat object<tspan dx="8" font-size="12" font-weight="400" fill="#52514e">String, int, long, double, int[8]</tspan></text>
+<text x="84" y="90" font-size="12" fill="#52514e" text-anchor="start" font-weight="400">Encode (ns)</text>
+<path d="M84 98h9.7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-9.7z" fill="#b4b2ab"/>
+<text x="103.7" y="109" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">55</text>
+<text x="74" y="109" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Kryo</text>
+<path d="M84 120h18.9a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-18.9z" fill="#2a78d6"/>
+<text x="112.9" y="131" font-size="11" fill="#0b0b0b" text-anchor="start" font-weight="600">92</text>
+<text x="74" y="131" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="600">jdc</text>
+<path d="M84 142h35.1a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-35.1z" fill="#b4b2ab"/>
+<text x="129.1" y="153" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">157</text>
+<text x="74" y="153" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Jackson</text>
+<path d="M84 164h186.0a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-186.0z" fill="#b4b2ab"/>
+<text x="280.0" y="175" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">763</text>
+<text x="74" y="175" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Gson</text>
+<path d="M84 186h83.7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-83.7z" fill="#b4b2ab"/>
+<text x="177.7" y="197" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">352</text>
+<text x="74" y="197" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Java</text>
+<text x="356" y="90" font-size="12" fill="#52514e" text-anchor="start" font-weight="400">Decode (ns)</text>
+<path d="M356 98h1.0a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-1.0z" fill="#b4b2ab"/>
+<text x="367" y="109" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">31</text>
+<path d="M356 120h6.0a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-6.0z" fill="#2a78d6"/>
+<text x="372.0" y="131" font-size="11" fill="#0b0b0b" text-anchor="start" font-weight="600">97</text>
+<path d="M356 142h25.2a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-25.2z" fill="#b4b2ab"/>
+<text x="391.2" y="153" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">284</text>
+<path d="M356 164h68.6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-68.6z" fill="#b4b2ab"/>
+<text x="434.6" y="175" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">706</text>
+<path d="M356 186h186.0a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-186.0z" fill="#b4b2ab"/>
+<text x="552.0" y="197" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">1,848</text>
+<text x="628" y="90" font-size="12" fill="#52514e" text-anchor="start" font-weight="400">Size (bytes)</text>
+<path d="M628 98h24.2a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-24.2z" fill="#b4b2ab"/>
+<text x="662.2" y="109" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">31</text>
+<path d="M628 120h58.7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-58.7z" fill="#2a78d6"/>
+<text x="696.7" y="131" font-size="11" fill="#0b0b0b" text-anchor="start" font-weight="600">69</text>
+<path d="M628 142h72.4a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-72.4z" fill="#b4b2ab"/>
+<text x="710.4" y="153" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">84</text>
+<path d="M628 164h72.4a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-72.4z" fill="#b4b2ab"/>
+<text x="710.4" y="175" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">84</text>
+<path d="M628 186h186.0a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-186.0z" fill="#b4b2ab"/>
+<text x="824.0" y="197" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">209</text>
+<text x="24" y="242" font-size="14" font-weight="600" fill="#0b0b0b">Nested object<tspan dx="8" font-size="12" font-weight="400" fill="#52514e">objects, list of 20 items, list of strings, map of 10 entries</tspan></text>
+<text x="84" y="266" font-size="12" fill="#52514e" text-anchor="start" font-weight="400">Encode (µs)</text>
+<path d="M84 274h30.6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-30.6z" fill="#b4b2ab"/>
+<text x="124.6" y="285" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">0.83</text>
+<text x="74" y="285" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Kryo</text>
+<path d="M84 296h52.3a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-52.3z" fill="#2a78d6"/>
+<text x="146.2" y="307" font-size="11" fill="#0b0b0b" text-anchor="start" font-weight="600">1.35</text>
+<text x="74" y="307" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="600">jdc</text>
+<path d="M84 318h85.2a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-85.2z" fill="#b4b2ab"/>
+<text x="179.2" y="329" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">2.14</text>
+<text x="74" y="329" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Jackson</text>
+<path d="M84 340h186.0a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-186.0z" fill="#b4b2ab"/>
+<text x="280.0" y="351" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">4.56</text>
+<text x="74" y="351" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Gson</text>
+<path d="M84 362h118.1a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-118.1z" fill="#b4b2ab"/>
+<text x="212.1" y="373" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">2.93</text>
+<text x="74" y="373" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Java</text>
+<text x="356" y="266" font-size="12" fill="#52514e" text-anchor="start" font-weight="400">Decode (µs)</text>
+<path d="M356 274h16.7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-16.7z" fill="#b4b2ab"/>
+<text x="382.7" y="285" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">1.27</text>
+<path d="M356 296h24.7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-24.7z" fill="#2a78d6"/>
+<text x="390.7" y="307" font-size="11" fill="#0b0b0b" text-anchor="start" font-weight="600">1.76</text>
+<path d="M356 318h57.6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-57.6z" fill="#b4b2ab"/>
+<text x="423.6" y="329" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">3.78</text>
+<path d="M356 340h66.8a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-66.8z" fill="#b4b2ab"/>
+<text x="432.8" y="351" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">4.34</text>
+<path d="M356 362h186.0a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-186.0z" fill="#b4b2ab"/>
+<text x="552.0" y="373" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">11.65</text>
+<text x="628" y="266" font-size="12" fill="#52514e" text-anchor="start" font-weight="400">Size (bytes)</text>
+<path d="M628 274h78.9a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-78.9z" fill="#b4b2ab"/>
+<text x="716.9" y="285" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">687</text>
+<path d="M628 296h86.5a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-86.5z" fill="#2a78d6"/>
+<text x="724.5" y="307" font-size="11" fill="#0b0b0b" text-anchor="start" font-weight="600">750</text>
+<path d="M628 318h148.6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-148.6z" fill="#b4b2ab"/>
+<text x="786.6" y="329" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">1,265</text>
+<path d="M628 340h148.6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-148.6z" fill="#b4b2ab"/>
+<text x="786.6" y="351" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">1,265</text>
+<path d="M628 362h186.0a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-186.0z" fill="#b4b2ab"/>
+<text x="824.0" y="373" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">1,575</text>
+<text x="24" y="418" font-size="14" font-weight="600" fill="#0b0b0b">Linked chain<tspan dx="8" font-size="12" font-weight="400" fill="#52514e">900 nodes</tspan></text>
+<text x="84" y="442" font-size="12" fill="#52514e" text-anchor="start" font-weight="400">Encode (µs)</text>
+<path d="M84 450h30.5a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-30.5z" fill="#b4b2ab"/>
+<text x="124.5" y="461" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">18.2</text>
+<text x="74" y="461" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Kryo</text>
+<path d="M84 472h23.5a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-23.5z" fill="#2a78d6"/>
+<text x="117.5" y="483" font-size="11" fill="#0b0b0b" text-anchor="start" font-weight="600">14.5</text>
+<text x="74" y="483" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="600">jdc</text>
+<path d="M84 494h77.7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-77.7z" fill="#b4b2ab"/>
+<text x="171.7" y="505" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">43.1</text>
+<text x="74" y="505" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Jackson</text>
+<path d="M84 516h186.0a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-186.0z" fill="#b4b2ab"/>
+<text x="280.0" y="527" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">100.2</text>
+<text x="74" y="527" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Gson</text>
+<path d="M84 538h75.3a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-75.3z" fill="#b4b2ab"/>
+<text x="169.3" y="549" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">41.8</text>
+<text x="74" y="549" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="400">Java</text>
+<text x="356" y="442" font-size="12" fill="#52514e" text-anchor="start" font-weight="400">Decode (µs)</text>
+<path d="M356 450h36.5a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-36.5z" fill="#b4b2ab"/>
+<text x="402.5" y="461" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">18.6</text>
+<path d="M356 472h47.1a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-47.1z" fill="#2a78d6"/>
+<text x="413.1" y="483" font-size="11" fill="#0b0b0b" text-anchor="start" font-weight="600">23.5</text>
+<path d="M356 494h130.3a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-130.3z" fill="#b4b2ab"/>
+<text x="496.3" y="505" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">61.7</text>
+<path d="M356 516h186.0a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-186.0z" fill="#b4b2ab"/>
+<text x="552.0" y="527" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">87.3</text>
+<path d="M356 538h156.6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-156.6z" fill="#b4b2ab"/>
+<text x="522.6" y="549" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">73.8</text>
+<text x="628" y="442" font-size="12" fill="#52514e" text-anchor="start" font-weight="400">Size (bytes)</text>
+<path d="M628 450h32.1a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-32.1z" fill="#b4b2ab"/>
+<text x="670.1" y="461" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">3,576</text>
+<path d="M628 472h41.5a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-41.5z" fill="#2a78d6"/>
+<text x="679.5" y="483" font-size="11" fill="#0b0b0b" text-anchor="start" font-weight="600">4,500</text>
+<path d="M628 494h186.0a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-186.0z" fill="#b4b2ab"/>
+<text x="824.0" y="505" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">18,796</text>
+<path d="M628 516h185.9a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-185.9z" fill="#b4b2ab"/>
+<text x="823.9" y="527" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">18,784</text>
+<path d="M628 538h88.1a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-88.1z" fill="#b4b2ab"/>
+<text x="726.1" y="549" font-size="11" fill="#52514e" text-anchor="start" font-weight="400">9,116</text>
+</svg>

@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     jmh(project(":jdc-core"))
+    jmh(project(":jdc-collection"))
     jmh("com.google.code.gson:gson:2.13.1")
     jmh("com.fasterxml.jackson.core:jackson-databind:2.19.0")
     jmh("com.esotericsoftware:kryo:5.6.2")
