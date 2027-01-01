@@ -1,12 +1,14 @@
-package com.github.simaodiazz.jdc.collection;
+package com.github.simaodiazz.jdc.collection.model;
+
+import com.github.simaodiazz.jdc.collection.DataStruct;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public final class ContactsModel {
 
-    @CollectionType(ArrayList.class)
-    List<ContactModel> list;
+    @DataStruct(ArrayList.class)
+    public List<ContactModel> list;
 
     public ContactsModel() { }
 

@@ -44,9 +44,9 @@ public class CollectionResolver extends ProviderAwareResolver {
             throw new CodecMissingException(generic);
 
         Field field = casted.field();
-        final CollectionType annotation = field.getAnnotation(CollectionType.class);
+        final DataStruct annotation = field.getAnnotation(DataStruct.class);
         final Class<?> clazz = annotation.value();
-        final IntFunction<Collection<T>> generator = generators.get(clazz).supportFor(generic);
+        final IntFunction<Collection<T>> generator = generators.get(clazz != null ? clazz : ArrayList.class).supportFor(generic);
 
         return (Codec<T>) new CollectionCodec<>(codec, generator);
     }

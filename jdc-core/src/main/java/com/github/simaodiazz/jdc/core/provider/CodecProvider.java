@@ -9,4 +9,8 @@ public interface CodecProvider {
 
     <T> @Nullable CodecRef<T> codecFor(@NotNull TypeContext type);
 
+    default <T> @Nullable CodecRef<T> codecFor(@NotNull Class<T> clazz) {
+        final TypeContext context = TypeContext.onlyType(clazz);
+        return codecFor(context);
+    }
 }

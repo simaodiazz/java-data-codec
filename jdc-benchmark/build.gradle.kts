@@ -1,20 +1,20 @@
 plugins {
-    id("java")
-}
-
-group = "net.rankup"
-version = "1.0-SNAPSHOT"
-
-repositories {
-    mavenCentral()
+    id("me.champeau.jmh") version "0.7.3"
 }
 
 dependencies {
-    testImplementation(platform("org.junit:junit-bom:6.0.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    jmh(project(":jdc-core"))
+    jmh("com.google.code.gson:gson:2.13.1")
+    jmh("com.fasterxml.jackson.core:jackson-databind:2.19.0")
+    jmh("com.esotericsoftware:kryo:5.6.2")
 }
 
-tasks.test {
-    useJUnitPlatform()
+jmh {
+    // Quick run. Raise these for numbers you intend to publish.
+    fork.set(1)
+    warmupIterations.set(3)
+    warmup.set("1s")
+    iterations.set(5)
+    timeOnIteration.set("1s")
+    profilers.add("gc")
 }

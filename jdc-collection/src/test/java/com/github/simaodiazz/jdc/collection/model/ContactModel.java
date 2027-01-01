@@ -1,9 +1,9 @@
-package com.github.simaodiazz.jdc.collection;
+package com.github.simaodiazz.jdc.collection.model;
 
 public final class ContactModel {
 
-    String name;
-    String phone;
+    public String name;
+    public String phone;
 
     public ContactModel() { }
 

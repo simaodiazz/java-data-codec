@@ -1,5 +1,9 @@
 package com.github.simaodiazz.jdc.collection;
 
+import com.github.simaodiazz.jdc.collection.model.ContactModel;
+import com.github.simaodiazz.jdc.collection.model.ContactsModel;
+import com.github.simaodiazz.jdc.collection.model.MapModel;
+import com.github.simaodiazz.jdc.collection.model.TagsModel;
 import com.github.simaodiazz.jdc.core.io.ByteArrayInputStream;
 import com.github.simaodiazz.jdc.core.io.ByteArrayOutputStream;
 import com.github.simaodiazz.jdc.core.io.DataInputStream;
@@ -14,10 +18,7 @@ import com.github.simaodiazz.jdc.core.provider.resolver.binding.FlatBindingFacto
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.*;
 
 public final class CollectionResolverTest {
 
@@ -34,24 +35,6 @@ public final class CollectionResolverTest {
             Assertions.assertEquals(contactsModel.list.get(i).name, decoded.list.get(i).name);
             Assertions.assertEquals(contactsModel.list.get(i).phone, decoded.list.get(i).phone);
         }
-    }
-
-    private static <T> T writeAndRead(T value) {
-        final CodecProvider provider = ReflectiveCodecProvider.builder()
-                .resolver(p -> CollectionResolver.builder().standards().build(p))
-                .resolver(p -> new ObjectResolver(p, FlatBindingFactory.standard(), new ChainBindingFactory()))
-                .build();
-        final TypeContext type = TypeContext.onlyType(ContactsModel.class);
-        final Codec<T> codec = provider.codecFor(type);
-
-        final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
-        Assertions.assertNotNull(codec);
-        final DataOutputStream output = DataOutputStream.of(byteOutput);
-        codec.encode(output, value);
-
-        final ByteArrayInputStream byteInput = new ByteArrayInputStream(byteOutput);
-        final DataInputStream input = DataInputStream.of(byteInput);
-        return codec.decode(input);
     }
 
     @Test
@@ -76,4 +59,36 @@ public final class CollectionResolverTest {
         Assertions.assertEquals(tagsModel.sorted, decoded.sorted);
     }
 
+    @Test
+    public void writeMapModelAndReadIt() {
+        final CodecProvider provider = ReflectiveCodecProvider.builder()
+                .resolver(p -> new MapResolver(p, new HashMap<>(MapStandardGenerator.STANDARD)))
+                .resolver(p -> new ObjectResolver(p, FlatBindingFactory.standard(), new ChainBindingFactory()))
+                .build();
+        final TypeContext context = TypeContext.onlyType(MapModel.class);
+        final Codec<MapModel> codec = provider.codecFor(context);
+
+        final var map = new MapModel(new HashMap<>(Map.ofEntries(Map.entry("a", "b"))));
+        final ByteArrayOutputStream bytes = new ByteArrayOutputStream(100);
+        codec.encode(DataOutputStream.of(bytes), map);
+        final MapModel decoded = codec.decode(DataInputStream.of(new ByteArrayInputStream(bytes)));
+    }
+
+    private static <T> T writeAndRead(T value) {
+        final CodecProvider provider = ReflectiveCodecProvider.builder()
+                .resolver(p -> CollectionResolver.builder().standards().build(p))
+                .resolver(p -> new ObjectResolver(p, FlatBindingFactory.standard(), new ChainBindingFactory()))
+                .build();
+        final TypeContext type = TypeContext.onlyType(ContactsModel.class);
+        final Codec<T> codec = provider.codecFor(type);
+
+        final ByteArrayOutputStream byteOutput = new ByteArrayOutputStream(100);
+        Assertions.assertNotNull(codec);
+        final DataOutputStream output = DataOutputStream.of(byteOutput);
+        codec.encode(output, value);
+
+        final ByteArrayInputStream byteInput = new ByteArrayInputStream(byteOutput);
+        final DataInputStream input = DataInputStream.of(byteInput);
+        return codec.decode(input);
+    }
 }

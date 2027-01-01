@@ -8,6 +8,6 @@ import java.util.function.IntFunction;
 @FunctionalInterface
 public interface MapGenerator {
 
-    <K, V> IntFunction<Map<K, V>> supportFor(@NotNull Class<K> key, @NotNull Class<V> value);
+    <K, V> IntFunction<Map<K, V>> generateFor(@NotNull Class<K> key, @NotNull Class<V> value);
 
 }
