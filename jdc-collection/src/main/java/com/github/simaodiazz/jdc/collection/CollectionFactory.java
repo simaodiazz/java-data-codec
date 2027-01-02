@@ -1,8 +1,8 @@
 package com.github.simaodiazz.jdc.collection;
 
 import com.github.simaodiazz.jdc.core.provider.*;
-import com.github.simaodiazz.jdc.core.provider.resolver.FieldContext;
-import com.github.simaodiazz.jdc.core.provider.resolver.ProviderAwareResolver;
+import com.github.simaodiazz.jdc.core.provider.factory.FieldContext;
+import com.github.simaodiazz.jdc.core.provider.factory.ProviderAwareFactory;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Field;
@@ -11,11 +11,11 @@ import java.lang.reflect.Type;
 import java.util.*;
 import java.util.function.IntFunction;
 
-public class CollectionResolver extends ProviderAwareResolver {
+public class CollectionFactory extends ProviderAwareFactory {
 
     private final Map<Class<?>, CollectionGenerator> generators;
 
-    public CollectionResolver(CodecProvider provider, Map<Class<?>, CollectionGenerator> generators) {
+    public CollectionFactory(CodecProvider provider, Map<Class<?>, CollectionGenerator> generators) {
         super(provider);
         this.generators = generators;
     }
@@ -67,8 +67,8 @@ public class CollectionResolver extends ProviderAwareResolver {
             return this;
         }
 
-        public @NotNull ProviderAwareResolver build(@NotNull CodecProvider provider) {
-            return new CollectionResolver(provider, generators);
+        public @NotNull ProviderAwareFactory build(@NotNull CodecProvider provider) {
+            return new CollectionFactory(provider, generators);
         }
     }
 

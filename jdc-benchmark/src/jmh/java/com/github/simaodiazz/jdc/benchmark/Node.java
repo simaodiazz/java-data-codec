@@ -1,9 +1,11 @@
 package com.github.simaodiazz.jdc.benchmark;
 
+import com.github.simaodiazz.jdc.core.provider.VariableLength;
 import java.io.Serializable;
 
 public class Node implements Serializable {
 
+    @VariableLength
     public int value;
     public Node next;
 

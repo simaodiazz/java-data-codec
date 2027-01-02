@@ -1,22 +1,20 @@
 package com.github.simaodiazz.jdc.collection;
 
 import com.github.simaodiazz.jdc.core.provider.*;
-import com.github.simaodiazz.jdc.core.provider.resolver.FieldContext;
-import com.github.simaodiazz.jdc.core.provider.resolver.ProviderAwareResolver;
+import com.github.simaodiazz.jdc.core.provider.factory.FieldContext;
+import com.github.simaodiazz.jdc.core.provider.factory.ProviderAwareFactory;
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.function.IntFunction;
 
-public final class MapResolver extends ProviderAwareResolver {
+public final class MapFactory extends ProviderAwareFactory {
 
     private final Map<Type, MapGenerator> generators;
 
-    public MapResolver(CodecProvider provider, Map<Type, MapGenerator> generators) {
+    public MapFactory(CodecProvider provider, Map<Type, MapGenerator> generators) {
         super(provider);
         this.generators = generators;
     }

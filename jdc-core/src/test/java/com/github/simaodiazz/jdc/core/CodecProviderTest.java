@@ -7,12 +7,10 @@ import com.github.simaodiazz.jdc.core.io.DataOutputStream;
 import com.github.simaodiazz.jdc.core.model.NodeModel;
 import com.github.simaodiazz.jdc.core.model.UserModel;
 import com.github.simaodiazz.jdc.core.provider.*;
-import com.github.simaodiazz.jdc.core.provider.resolver.ArrayResolver;
-import com.github.simaodiazz.jdc.core.provider.resolver.ObjectResolver;
+import com.github.simaodiazz.jdc.core.provider.factory.ArrayFactory;
+import com.github.simaodiazz.jdc.core.provider.factory.ObjectFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-
-import java.util.Arrays;
 
 public final class CodecProviderTest {
 
@@ -21,7 +19,7 @@ public final class CodecProviderTest {
 
     @Test
     public void writeStringAndReadIt() {
-        final CodecRegistry registry = CodecRegistry.builder().standards().build();
+        final CodecRegistry registry = CodecRegistry.builder().string().build();
         final TypeContext type = TypeContext.onlyType(String.class);
         final Codec<String> codec = registry.codecFor(type);
 
@@ -117,8 +115,9 @@ public final class CodecProviderTest {
 
     private static CodecProvider standardProvider() {
         return ReflectiveCodecProvider.builder()
-                .resolver(ArrayResolver::new)
-                .resolver(ObjectResolver::new)
+                .registry(CodecRegistry.builder().string().build())
+                .resolver(ArrayFactory::new)
+                .resolver(ObjectFactory::new)
                 .build();
     }
 

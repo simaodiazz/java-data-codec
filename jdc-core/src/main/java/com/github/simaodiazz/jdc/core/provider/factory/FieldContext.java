@@ -1,4 +1,4 @@
-package com.github.simaodiazz.jdc.core.provider.resolver;
+package com.github.simaodiazz.jdc.core.provider.factory;
 
 import com.github.simaodiazz.jdc.core.provider.TypeContext;
 import org.jetbrains.annotations.NotNull;

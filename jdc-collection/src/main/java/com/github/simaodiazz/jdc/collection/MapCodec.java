@@ -24,7 +24,7 @@ public final class MapCodec<K, V> implements Codec<Map<K, V>> {
     @Override
     public void encode(@NotNull DataOutputStream stream, @NotNull Map<K, V> value) {
         int n = value.size();
-        stream.writeInt(n);
+        stream.writeLength(n);
         for (final Map.Entry<K, V> entry : value.entrySet()) {
             keyCodec.encode(stream, entry.getKey());
             valueCodec.encode(stream, entry.getValue());
@@ -33,7 +33,7 @@ public final class MapCodec<K, V> implements Codec<Map<K, V>> {
 
     @Override
     public Map<K, V> decode(@NotNull DataInputStream stream) {
-        final int n = stream.readInt();
+        final int n = stream.readLength();
         final Map<K, V> map = supplier.apply(n);
         for (int i = 0; i < n; i++) {
             final K key = keyCodec.decode(stream);

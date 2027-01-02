@@ -33,10 +33,35 @@ final class DataInputStreamImpl extends DataInputStream {
     }
 
     @Override
+    public int readVarInt() {
+        int result = 0, shift = 0;
+        byte b;
+        do {
+            b = readByte();
+            result |= ((b & 0xFF) >>> 1) << shift;
+            shift += 7;
+        } while (shift < 35 && (b & 1) != 0);
+        return result;
+    }
+
+    @Override
     public long readLong() {
         final long value = (long) VarHandles.LONG.get(stream.arr, stream.pos);
         stream.pos += Long.BYTES;
         return value;
+    }
+
+    @Override
+    public long readVarLong() {
+        long result = 0;
+        int shift = 0;
+        byte b;
+        do {
+            b = readByte();
+            result |= (long) ((b & 0xFF) >>> 1) << shift;
+            shift += 7;
+        } while (shift < 70 && (b & 1) != 0);
+        return result;
     }
 
     @Override
@@ -52,24 +77,14 @@ final class DataInputStreamImpl extends DataInputStream {
     }
 
     @Override
-    public String readString() {
-        final int n = readInt();
-        if (n < 0)
-            return null;
-        final String value = new String(stream.arr, stream.pos, n, StandardCharsets.UTF_8);
-        stream.pos += n;
-        return value;
-    }
-
-    @Override
     public byte[] readByteArray() {
-        final int n = readInt();
+        final int n = readLength();
         return n < 0 ? null : readBytes(n);
     }
 
     @Override
     public boolean[] readBooleanArray() {
-        final int n = readInt();
+        final int n = readLength();
         if (n < 0)
             return null;
         final boolean[] values = new boolean[n];
@@ -80,7 +95,7 @@ final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public char[] readCharArray() {
-        final int n = readInt();
+        final int n = readLength();
         if (n < 0)
             return null;
         final char[] values = new char[n];
@@ -91,7 +106,7 @@ final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public short[] readShortArray() {
-        final int n = readInt();
+        final int n = readLength();
         if (n < 0)
             return null;
         final short[] values = new short[n];
@@ -102,7 +117,7 @@ final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public int[] readIntArray() {
-        final int n = readInt();
+        final int n = readLength();
         if (n < 0)
             return null;
         final int[] values = new int[n];
@@ -112,8 +127,19 @@ final class DataInputStreamImpl extends DataInputStream {
     }
 
     @Override
+    public int[] readVarIntArray() {
+        final int n = readLength();
+        if (n < 0)
+            return null;
+        final int[] values = new int[n];
+        for (int i = 0; i < values.length; i++)
+            values[i] = readVarInt();
+        return values;
+    }
+
+    @Override
     public long[] readLongArray() {
-        final int n = readInt();
+        final int n = readLength();
         if (n < 0)
             return null;
         final long[] values = new long[n];
@@ -123,8 +149,19 @@ final class DataInputStreamImpl extends DataInputStream {
     }
 
     @Override
+    public long[] readVarLongArray() {
+        final int n = readLength();
+        if (n < 0)
+            return null;
+        final long[] values = new long[n];
+        for (int i = 0; i < values.length; i++)
+            values[i] = readVarLong();
+        return values;
+    }
+
+    @Override
     public float[] readFloatArray() {
-        final int n = readInt();
+        final int n = readLength();
         if (n < 0)
             return null;
         final float[] values = new float[n];
@@ -135,7 +172,7 @@ final class DataInputStreamImpl extends DataInputStream {
 
     @Override
     public double[] readDoubleArray() {
-        final int n = readInt();
+        final int n = readLength();
         if (n < 0)
             return null;
         final double[] values = new double[n];

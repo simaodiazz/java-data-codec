@@ -16,17 +16,25 @@ public abstract class DataInputStream implements InputStream {
     public abstract char readChar();
     public abstract short readShort();
     public abstract int readInt();
+    public abstract int readVarInt();
     public abstract long readLong();
+    public abstract long readVarLong();
     public abstract float readFloat();
     public abstract double readDouble();
 
-    public abstract String readString();
+    /** O inverso de DataOutputStream#writeLength: devolve -1 para null. */
+    public int readLength() {
+        return readVarInt() - 1;
+    }
+
     public abstract byte[] readByteArray();
     public abstract boolean[] readBooleanArray();
     public abstract char[] readCharArray();
     public abstract short[] readShortArray();
     public abstract int[] readIntArray();
+    public abstract int[] readVarIntArray();
     public abstract long[] readLongArray();
+    public abstract long[] readVarLongArray();
     public abstract float[] readFloatArray();
     public abstract double[] readDoubleArray();
 

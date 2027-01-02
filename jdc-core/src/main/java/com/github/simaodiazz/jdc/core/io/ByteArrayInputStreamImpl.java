@@ -45,8 +45,7 @@ final class ByteArrayInputStreamImpl extends ByteArrayInputStream {
 
     @Override
     public byte @NotNull [] readAllBytes() {
-        this.pos = 0;
-        return readBytes(0, arr.length);
+        return readBytes(arr.length - pos);
     }
 
     @Override

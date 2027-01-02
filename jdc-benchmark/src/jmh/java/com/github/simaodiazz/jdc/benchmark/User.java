@@ -1,12 +1,16 @@
 package com.github.simaodiazz.jdc.benchmark;
 
+import com.github.simaodiazz.jdc.core.provider.VariableLength;
 import java.io.Serializable;
 
 public class User implements Serializable {
     public String name;
+    @VariableLength
     public int age;
+    @VariableLength
     public long id;
     public double score;
+    @VariableLength
     public int[] values;
 
     public static User sample() {

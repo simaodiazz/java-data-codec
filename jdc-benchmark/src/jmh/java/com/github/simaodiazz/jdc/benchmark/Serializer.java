@@ -4,9 +4,9 @@ import com.esotericsoftware.kryo.Kryo;
 import com.esotericsoftware.kryo.io.Input;
 import com.esotericsoftware.kryo.io.Output;
 import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.github.simaodiazz.jdc.collection.CollectionResolver;
+import com.github.simaodiazz.jdc.collection.CollectionFactory;
 import com.github.simaodiazz.jdc.collection.MapGenerator;
-import com.github.simaodiazz.jdc.collection.MapResolver;
+import com.github.simaodiazz.jdc.collection.MapFactory;
 import com.github.simaodiazz.jdc.core.ObjectMapper;
 import com.github.simaodiazz.jdc.core.ObjectMapperFactory;
 import com.google.gson.Gson;
@@ -46,8 +46,8 @@ interface Serializer {
         };
         final ObjectMapper mapper = ObjectMapperFactory.builder()
                 .resolvers(resolvers -> resolvers
-                        .add(provider -> CollectionResolver.builder().standards().build(provider))
-                        .add(provider -> new MapResolver(provider, Map.<Type, MapGenerator>of(Map.class, linked))))
+                        .add(provider -> CollectionFactory.builder().standards().build(provider))
+                        .add(provider -> new MapFactory(provider, Map.<Type, MapGenerator>of(Map.class, linked))))
                 .build();
         return new Serializer() {
             @Override

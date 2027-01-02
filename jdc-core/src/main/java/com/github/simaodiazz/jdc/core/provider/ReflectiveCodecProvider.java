@@ -1,6 +1,6 @@
 package com.github.simaodiazz.jdc.core.provider;
 
-import com.github.simaodiazz.jdc.core.provider.resolver.TypeResolver;
+import com.github.simaodiazz.jdc.core.provider.factory.TypeFactory;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Type;
@@ -12,9 +12,9 @@ import java.util.function.Function;
 public final class ReflectiveCodecProvider implements CodecProvider {
 
     private final CodecRegistry registry;
-    private final Set<TypeResolver> resolvers;
+    private final Set<TypeFactory> resolvers;
 
-    public ReflectiveCodecProvider(CodecRegistry registry, Set<TypeResolver> resolvers) {
+    public ReflectiveCodecProvider(CodecRegistry registry, Set<TypeFactory> resolvers) {
         this.registry = registry;
         this.resolvers = resolvers;
     }
@@ -36,13 +36,14 @@ public final class ReflectiveCodecProvider implements CodecProvider {
                 .resolve(context);
         if (codec == null)
             throw new CodecMissingException(type);
-        return registry.register(type, codec);
+        registry.register(type, codec);
+        return codec;
     }
 
     public static final class Builder {
 
-        private CodecRegistry registry = CodecRegistry.builder().standards().build();
-        private final Set<Function<CodecProvider, TypeResolver>> resolversFactories = new LinkedHashSet<>();
+        private CodecRegistry registry = CodecRegistry.builder().string().build();
+        private final Set<Function<CodecProvider, TypeFactory>> resolversFactories = new LinkedHashSet<>();
 
         private Builder() {
         }
@@ -52,24 +53,25 @@ public final class ReflectiveCodecProvider implements CodecProvider {
             return this;
         }
 
-        public @NotNull Builder resolver(@NotNull Function<CodecProvider, TypeResolver> factory) {
+        public @NotNull Builder resolver(@NotNull Function<CodecProvider, TypeFactory> factory) {
             resolversFactories.add(factory);
             return this;
         }
 
-        public @NotNull Builder resolvers(@NotNull Collection<Function<CodecProvider, TypeResolver>> resolvers) {
+        public @NotNull Builder resolvers(@NotNull Collection<Function<CodecProvider, TypeFactory>> resolvers) {
             this.resolversFactories.addAll(resolvers);
             return this;
         }
 
         public @NotNull CodecProvider build() {
             final int n = resolversFactories.size();
-            final Set<TypeResolver> set = new LinkedHashSet<>(n);
+            final Set<TypeFactory> set = new LinkedHashSet<>(n);
             final ReflectiveCodecProvider provider = new ReflectiveCodecProvider(registry, set);
-            final Collection<TypeResolver> fabricated = resolversFactories.stream()
+            final Collection<TypeFactory> fabricated = resolversFactories.stream()
                     .map(e -> e.apply(provider))
                     .toList();
             provider.resolvers.addAll(fabricated);
+            fabricated.forEach(resolver -> resolver.register(registry));
             return provider;
         }
     }

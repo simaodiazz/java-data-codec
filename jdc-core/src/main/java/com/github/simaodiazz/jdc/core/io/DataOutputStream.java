@@ -18,7 +18,9 @@ public abstract class DataOutputStream implements OutputStream {
     public abstract void writeChar(char val);
     public abstract void writeShort(short val);
     public abstract void writeInt(int val);
+    public abstract void writeVarInt(int val);
     public abstract void writeLong(long val);
+    public abstract void writeVarLong(long val);
     public abstract void writeFloat(float val);
     public abstract void writeDouble(double val);
 
@@ -30,12 +32,19 @@ public abstract class DataOutputStream implements OutputStream {
     public abstract void writeFloat(int at, float val);
     public abstract void writeDouble(int at, double val);
 
+    /** Comprimento de arrays, strings e colecoes: VarInt de length + 1, em que 0 significa null (-1). */
+    public void writeLength(int length) {
+        writeVarInt(length + 1);
+    }
+
     public abstract void writeByteArray(byte[] values);
     public abstract void writeBooleanArray(boolean[] values);
     public abstract void writeCharArray(char[] values);
     public abstract void writeShortArray(short[] values);
     public abstract void writeIntArray(int[] values);
+    public abstract void writeVarIntArray(int[] values);
     public abstract void writeLongArray(long[] values);
+    public abstract void writeVarLongArray(long[] values);
     public abstract void writeFloatArray(float[] values);
     public abstract void writeDoubleArray(double[] values);
 

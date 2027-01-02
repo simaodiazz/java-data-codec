@@ -22,14 +22,14 @@ public final class CollectionCodec<T> implements Codec<Collection<T>> {
     @Override
     public void encode(@NotNull DataOutputStream stream, @NotNull Collection<T> collection) {
         int n = collection.size();
-        stream.writeInt(n);
+        stream.writeLength(n);
         for (final T element : collection)
             codec.encode(stream, element);
     }
 
     @Override
     public Collection<T> decode(@NotNull DataInputStream stream) {
-        int n = stream.readInt();
+        int n = stream.readLength();
         final Collection<T> collection = supplier.apply(n);
         for (int i = 0; i < n; i++) {
             final T decoded = codec.decode(stream);

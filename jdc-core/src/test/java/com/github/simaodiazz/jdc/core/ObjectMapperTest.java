@@ -53,7 +53,6 @@ public final class ObjectMapperTest {
                 stream -> new UUID(stream.readLong(), stream.readLong()));
         final ObjectMapper mapper = ObjectMapperFactory.builder()
                 .registry(() -> CodecRegistry.builder()
-                        .standards()
                         .codec(UUID.class, uuid)
                         .build()
                 )

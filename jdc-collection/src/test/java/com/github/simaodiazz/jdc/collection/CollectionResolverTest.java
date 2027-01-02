@@ -12,7 +12,7 @@ import com.github.simaodiazz.jdc.core.provider.Codec;
 import com.github.simaodiazz.jdc.core.provider.CodecProvider;
 import com.github.simaodiazz.jdc.core.provider.ReflectiveCodecProvider;
 import com.github.simaodiazz.jdc.core.provider.TypeContext;
-import com.github.simaodiazz.jdc.core.provider.resolver.ObjectResolver;
+import com.github.simaodiazz.jdc.core.provider.factory.ObjectFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -38,8 +38,8 @@ public final class CollectionResolverTest {
     @Test
     public void createsTheCollectionAskedByTheFieldTypeOrAnnotation() {
         final CodecProvider provider = ReflectiveCodecProvider.builder()
-                .resolver(p -> CollectionResolver.builder().standards().build(p))
-                .resolver(ObjectResolver::new)
+                .resolver(p -> CollectionFactory.builder().standards().build(p))
+                .resolver(ObjectFactory::new)
                 .build();
         final Codec<TagsModel> codec = provider.codecFor(TypeContext.onlyType(TagsModel.class));
         Assertions.assertNotNull(codec);
@@ -60,8 +60,8 @@ public final class CollectionResolverTest {
     @Test
     public void writeMapModelAndReadIt() {
         final CodecProvider provider = ReflectiveCodecProvider.builder()
-                .resolver(p -> new MapResolver(p, new HashMap<>(MapStandardGenerator.STANDARD)))
-                .resolver(ObjectResolver::new)
+                .resolver(p -> new MapFactory(p, new HashMap<>(MapStandardGenerator.STANDARD)))
+                .resolver(ObjectFactory::new)
                 .build();
         final TypeContext context = TypeContext.onlyType(MapModel.class);
         final Codec<MapModel> codec = provider.codecFor(context);
@@ -74,8 +74,8 @@ public final class CollectionResolverTest {
 
     private static <T> T writeAndRead(T value) {
         final CodecProvider provider = ReflectiveCodecProvider.builder()
-                .resolver(p -> CollectionResolver.builder().standards().build(p))
-                .resolver(ObjectResolver::new)
+                .resolver(p -> CollectionFactory.builder().standards().build(p))
+                .resolver(ObjectFactory::new)
                 .build();
         final TypeContext type = TypeContext.onlyType(ContactsModel.class);
         final Codec<T> codec = provider.codecFor(type);

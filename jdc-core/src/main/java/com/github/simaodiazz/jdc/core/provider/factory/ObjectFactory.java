@@ -1,11 +1,8 @@
-package com.github.simaodiazz.jdc.core.provider.resolver;
+package com.github.simaodiazz.jdc.core.provider.factory;
 
 import com.github.simaodiazz.jdc.core.io.DataInputStream;
 import com.github.simaodiazz.jdc.core.io.DataOutputStream;
-import com.github.simaodiazz.jdc.core.provider.TypeContext;
-import com.github.simaodiazz.jdc.core.provider.Codec;
-import com.github.simaodiazz.jdc.core.provider.CodecMissingException;
-import com.github.simaodiazz.jdc.core.provider.CodecProvider;
+import com.github.simaodiazz.jdc.core.provider.*;
 import com.github.simaodiazz.jdc.core.util.ReflectionUtil;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,11 +11,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import static com.github.simaodiazz.jdc.core.util.ReflectionUtil.unchecked;
 
-public final class ObjectResolver extends ProviderAwareResolver {
+public final class ObjectFactory extends ProviderAwareFactory {
 
     private static final FieldBindingFactory BOOLEAN = (_, field) -> FieldBinding
             .builder()
@@ -50,10 +48,22 @@ public final class ObjectResolver extends ProviderAwareResolver {
             .injector(unchecked((s, o) -> field.setInt(o, s.readInt())))
             .build();
 
+    private static final FieldBindingFactory VAR_INT = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeVarInt(field.getInt(o))))
+            .injector(unchecked((s, o) -> field.setInt(o, s.readVarInt())))
+            .build();
+
     private static final FieldBindingFactory LONG = (_, field) -> FieldBinding
             .builder()
             .extractor(unchecked((o, s) -> s.writeLong(field.getLong(o))))
             .injector(unchecked((s, o) -> field.setLong(o, s.readLong())))
+            .build();
+
+    private static final FieldBindingFactory VAR_LONG = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeVarLong(field.getLong(o))))
+            .injector(unchecked((s, o) -> field.setLong(o, s.readVarLong())))
             .build();
 
     private static final FieldBindingFactory FLOAT = (_, field) -> FieldBinding
@@ -68,6 +78,66 @@ public final class ObjectResolver extends ProviderAwareResolver {
             .injector(unchecked((s, o) -> field.setDouble(o, s.readDouble())))
             .build();
 
+    private static final FieldBindingFactory BOOLEAN_ARRAY = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeBooleanArray((boolean[]) field.get(o))))
+            .injector(unchecked((s, o) -> field.set(o, s.readBooleanArray())))
+            .build();
+
+    private static final FieldBindingFactory BYTE_ARRAY = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeByteArray((byte[]) field.get(o))))
+            .injector(unchecked((s, o) -> field.set(o, s.readByteArray())))
+            .build();
+
+    private static final FieldBindingFactory CHAR_ARRAY = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeCharArray((char[]) field.get(o))))
+            .injector(unchecked((s, o) -> field.set(o, s.readCharArray())))
+            .build();
+
+    private static final FieldBindingFactory SHORT_ARRAY = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeShortArray((short[]) field.get(o))))
+            .injector(unchecked((s, o) -> field.set(o, s.readShortArray())))
+            .build();
+
+    private static final FieldBindingFactory INT_ARRAY = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeIntArray((int[]) field.get(o))))
+            .injector(unchecked((s, o) -> field.set(o, s.readIntArray())))
+            .build();
+
+    private static final FieldBindingFactory VAR_INT_ARRAY = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeVarIntArray((int[]) field.get(o))))
+            .injector(unchecked((s, o) -> field.set(o, s.readVarIntArray())))
+            .build();
+
+    private static final FieldBindingFactory LONG_ARRAY =(_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeLongArray((long[]) field.get(o))))
+            .injector(unchecked((s, o) -> field.set(o, s.readLongArray())))
+            .build();
+
+    private static final FieldBindingFactory VAR_LONG_ARRAY = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeVarLongArray((long[]) field.get(o))))
+            .injector(unchecked((s, o) -> field.set(o, s.readVarLongArray())))
+            .build();
+
+    private static final FieldBindingFactory FLOAT_ARRAY = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeFloatArray((float[]) field.get(o))))
+            .injector(unchecked((s, o) -> field.set(o, s.readFloatArray())))
+            .build();
+
+    private static final FieldBindingFactory DOUBLE_ARRAY = (_, field) -> FieldBinding
+            .builder()
+            .extractor(unchecked((o, s) -> s.writeDoubleArray((double[]) field.get(o))))
+            .injector(unchecked((s, o) -> field.set(o, s.readDoubleArray())))
+            .build();
+
     private static final FieldBindingFactory OBJECT = (codec, field) -> {
         @SuppressWarnings("unchecked") final Codec<Object> typed = (Codec<Object>) codec;
         return FieldBinding
@@ -77,21 +147,44 @@ public final class ObjectResolver extends ProviderAwareResolver {
                 .build();
     };
 
-    private static final Map<Type, FieldBindingFactory> FACTORIES = Map.of(
-            boolean.class, BOOLEAN,
-            byte.class, BYTE,
-            char.class, CHAR,
-            short.class, SHORT,
-            int.class, INT,
-            long.class, LONG,
-            float.class, FLOAT,
-            double.class, DOUBLE,
-            Object.class, OBJECT
+    private record Rule(Predicate<Field> matches, FieldBindingFactory factory) {
+    }
+
+    private static Predicate<Field> ofType(Class<?> type) {
+        return field -> field.getType() == type;
+    }
+
+    private static Predicate<Field> variableLength(Class<?> type) {
+        return ofType(type).and(field -> field.isAnnotationPresent(VariableLength.class));
+    }
+
+    private static final List<Rule> RULES = List.of(
+            // as anotadas primeiro: ganha a primeira regra que aceitar o campo
+            new Rule(variableLength(int.class), VAR_INT),
+            new Rule(variableLength(long.class), VAR_LONG),
+            new Rule(variableLength(int[].class), VAR_INT_ARRAY),
+            new Rule(variableLength(long[].class), VAR_LONG_ARRAY),
+            new Rule(ofType(boolean.class), BOOLEAN),
+            new Rule(ofType(byte.class), BYTE),
+            new Rule(ofType(char.class), CHAR),
+            new Rule(ofType(short.class), SHORT),
+            new Rule(ofType(int.class), INT),
+            new Rule(ofType(long.class), LONG),
+            new Rule(ofType(float.class), FLOAT),
+            new Rule(ofType(double.class), DOUBLE),
+            new Rule(ofType(boolean[].class), BOOLEAN_ARRAY),
+            new Rule(ofType(byte[].class), BYTE_ARRAY),
+            new Rule(ofType(char[].class), CHAR_ARRAY),
+            new Rule(ofType(short[].class), SHORT_ARRAY),
+            new Rule(ofType(int[].class), INT_ARRAY),
+            new Rule(ofType(long[].class), LONG_ARRAY),
+            new Rule(ofType(float[].class), FLOAT_ARRAY),
+            new Rule(ofType(double[].class), DOUBLE_ARRAY)
     );
 
     private final ThreadLocal<Map<Type, Codec<?>>> threadLocal = ThreadLocal.withInitial(HashMap::new);
 
-    public ObjectResolver(@NotNull CodecProvider provider) {
+    public ObjectFactory(@NotNull CodecProvider provider) {
         super(provider);
     }
 
@@ -114,6 +207,7 @@ public final class ObjectResolver extends ProviderAwareResolver {
         pendings.put(clazz, deferred);
         try {
             for (Class<?> curr = clazz; curr.getSuperclass() != null && curr != Object.class; curr = curr.getSuperclass()) {
+                // TODO add polimorfism
                 final Field[] fields = curr.getDeclaredFields();
                 for (final Field field : fields) {
                     final boolean hasStaticModifier = (field.getModifiers() & Modifier.STATIC) != 0;
@@ -125,11 +219,7 @@ public final class ObjectResolver extends ProviderAwareResolver {
                     if (fieldType == type) {
                         binding = chain(body, field);
                     } else {
-                        final TypeContext fieldContext = new FieldContext(fieldType, field);
-                        final Codec<?> codec = provider.codecFor(fieldContext);
-                        if (codec == null)
-                            throw new CodecMissingException(fieldType);
-                        binding = flat(codec, field);
+                        binding = flat(fieldType, field);
                         body.bindings.add(binding);
                     }
                     deferred.bindings.add(binding);
@@ -141,9 +231,23 @@ public final class ObjectResolver extends ProviderAwareResolver {
         }
     }
 
-    private static @NotNull FieldBinding flat(@NotNull Codec<?> codec, @NotNull Field field) {
-        final Type type = field.getType();
-        return FACTORIES.getOrDefault(type, OBJECT).create(codec, field);
+    /** Só pede um codec quando o binding o usa: os primitivos e os seus arrays falam direto com o stream. */
+    private @NotNull FieldBinding flat(@NotNull Type fieldType, @NotNull Field field) {
+        final FieldBindingFactory factory = factoryFor(field);
+        Codec<?> codec = null;
+        if (factory == OBJECT) {
+            codec = provider.codecFor(new FieldContext(fieldType, field));
+            if (codec == null)
+                throw new CodecMissingException(fieldType);
+        }
+        return factory.create(codec, field);
+    }
+
+    private static @NotNull FieldBindingFactory factoryFor(@NotNull Field field) {
+        for (final Rule rule : RULES)
+            if (rule.matches().test(field))
+                return rule.factory();
+        return OBJECT;
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

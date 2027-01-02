@@ -78,6 +78,28 @@ final class DataOutputStreamImpl extends DataOutputStream {
     }
 
     @Override
+    public void writeVarInt(int val) {
+        stream.ensureCapacity(5);
+        while ((val & ~0x7F) != 0) {
+            byte b = (byte) ((val & 0x7F) << 1 | 1);
+            val >>>= 7;
+            stream.arr[stream.pos++] = b;
+        }
+        stream.arr[stream.pos++] = (byte) (val << 1);
+    }
+
+    @Override
+    public void writeVarLong(long val) {
+        stream.ensureCapacity(10);
+        while ((val & ~0x7FL) != 0) {
+            byte b = (byte) ((val & 0x7F) << 1 | 1);
+            val >>>= 7;
+            stream.arr[stream.pos++] = b;
+        }
+        stream.arr[stream.pos++] = (byte) (val << 1);
+    }
+
+    @Override
     public void writeLong(int at, long val) {
         if (at >= stream.pos)
             writeLong(val);
@@ -96,55 +118,109 @@ final class DataOutputStreamImpl extends DataOutputStream {
 
     @Override
     public void writeByteArray(byte[] values) {
-        writeInt(values.length);
+        if (values == null) {
+            writeLength(-1);
+            return;
+        }
+        writeLength(values.length);
         writeBytes(values);
     }
 
     @Override
     public void writeBooleanArray(boolean[] values) {
-        writeInt(values.length);
+        if (values == null) {
+            writeLength(-1);
+            return;
+        }
+        writeLength(values.length);
         for (final boolean value : values)
             writeBoolean(value);
     }
 
     @Override
     public void writeCharArray(char[] values) {
-        writeInt(values.length);
+        if (values == null) {
+            writeLength(-1);
+            return;
+        }
+        writeLength(values.length);
         for (final char value : values)
             writeChar(value);
     }
 
     @Override
     public void writeShortArray(short[] values) {
-        writeInt(values.length);
+        if (values == null) {
+            writeLength(-1);
+            return;
+        }
+        writeLength(values.length);
         for (final short value : values)
             writeShort(value);
     }
 
     @Override
     public void writeIntArray(int[] values) {
-        writeInt(values.length);
+        if (values == null) {
+            writeLength(-1);
+            return;
+        }
+        writeLength(values.length);
         for (final int value : values)
             writeInt(value);
     }
 
     @Override
+    public void writeVarIntArray(int[] values) {
+        if (values == null) {
+            writeLength(-1);
+            return;
+        }
+        writeLength(values.length);
+        for (final int value : values)
+            writeVarInt(value);
+    }
+
+    @Override
     public void writeLongArray(long[] values) {
-        writeInt(values.length);
+        if (values == null) {
+            writeLength(-1);
+            return;
+        }
+        writeLength(values.length);
         for (final long value : values)
             writeLong(value);
     }
 
     @Override
+    public void writeVarLongArray(long[] values) {
+        if (values == null) {
+            writeLength(-1);
+            return;
+        }
+        writeLength(values.length);
+        for (final long value : values)
+            writeVarLong(value);
+    }
+
+    @Override
     public void writeFloatArray(float[] values) {
-        writeInt(values.length);
+        if (values == null) {
+            writeLength(-1);
+            return;
+        }
+        writeLength(values.length);
         for (final float value : values)
             writeFloat(value);
     }
 
     @Override
     public void writeDoubleArray(double[] values) {
-        writeInt(values.length);
+        if (values == null) {
+            writeLength(-1);
+            return;
+        }
+        writeLength(values.length);
         for (final double value : values)
             writeDouble(value);
     }

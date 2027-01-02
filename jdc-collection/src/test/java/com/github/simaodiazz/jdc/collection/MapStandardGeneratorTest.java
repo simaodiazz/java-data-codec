@@ -9,7 +9,7 @@ import com.github.simaodiazz.jdc.core.provider.Codec;
 import com.github.simaodiazz.jdc.core.provider.CodecProvider;
 import com.github.simaodiazz.jdc.core.provider.ReflectiveCodecProvider;
 import com.github.simaodiazz.jdc.core.provider.TypeContext;
-import com.github.simaodiazz.jdc.core.provider.resolver.ObjectResolver;
+import com.github.simaodiazz.jdc.core.provider.factory.ObjectFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -65,8 +65,8 @@ public final class MapStandardGeneratorTest {
     @Test
     public void writeMapFieldAndReadIt() {
         final CodecProvider provider = ReflectiveCodecProvider.builder()
-                .resolver(p -> new MapResolver(p, MapStandardGenerator.STANDARD))
-                .resolver(ObjectResolver::new)
+                .resolver(p -> new MapFactory(p, MapStandardGenerator.STANDARD))
+                .resolver(ObjectFactory::new)
                 .build();
         final Codec<MapModel> codec = provider.codecFor(TypeContext.onlyType(MapModel.class));
         final MapModel model = new MapModel(new HashMap<>(Map.of("a", "1")));

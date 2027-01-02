@@ -1,5 +1,6 @@
 package com.github.simaodiazz.jdc.benchmark;
 
+import com.github.simaodiazz.jdc.core.provider.VariableLength;
 import com.github.simaodiazz.jdc.collection.DataStruct;
 
 import java.io.Serializable;
@@ -18,6 +19,7 @@ public class Order implements Serializable {
 
     public static class Customer implements Serializable {
         public String name;
+        @VariableLength
         public int age;
         public Address address;
     }
@@ -25,11 +27,13 @@ public class Order implements Serializable {
     public static class Address implements Serializable {
         public String street;
         public String city;
+        @VariableLength
         public int number;
     }
 
     public static class Item implements Serializable {
         public String name;
+        @VariableLength
         public int quantity;
         public double price;
     }
